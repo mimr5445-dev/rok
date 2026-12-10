@@ -1,0 +1,30 @@
+{
+  "id": "patriot_sam",
+  "label": "منظومة باتريوت للدفاع الجوي (MIM-104)",
+  "domain": "land",
+  "kind": "vehicle",
+  "extends": "_vehicle",
+  "speed": 66,
+  "turnRate": 2.0,
+  "scale": 58,
+  "radius": 24,
+  "ability": {
+    "mode": "interceptor",
+    "label": "إطلاق صاروخ اعتراض جوي",
+    "shortLabel": "PAC-3 اعتراض",
+    "category": "armor",
+    "accentColor": "#38bdf8",
+    "radius": 46
+  },
+  "identity": {
+    "codeName": "MIM-104",
+    "referenceCard": "/assets/aistudio/a6af4203bdf2dbf94f54e451b3a47567_dc8fd773.jpg",
+    "profileSpec": "شاحنة قاطرة ثقيلة HEMTT صحراوية مع مقطورة إطلاق رباعية الأنابيب M903 بزاوية رفع تكتيكية.",
+    "armamentSpec": "4 حاويات إطلاق صواريخ اعتراضية PAC-3 موجهة بالرادار لاعتراض الأهداف الجوية والباليستية.",
+    "combatBehaviorSpec": "انطلاق صاروخ اعتراضي سماوي المسار مع وميض إطلاق سريع وذيل دخاني أبيض رفيع.",
+    "impactSpec": "اعتراض جوي متفجر يطلق 3 موجات صدمة زرقاء وشظايا ضوئية في السماء.",
+    "explosionProfileId": "patriot_air_intercept",
+    "soundFolder": "content/sounds/units/patriot_sam/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"6\" y=\"20\" width=\"52\" height=\"24\" rx=\"3\" fill=\"#b89f72\"/><rect x=\"42\" y=\"22\" width=\"14\" height=\"20\" rx=\"2\" fill=\"#8c7548\"/><rect x=\"47\" y=\"24\" width=\"6\" height=\"16\" rx=\"1\" fill=\"#1e293b\"/><rect x=\"10\" y=\"21\" width=\"24\" height=\"10\" rx=\"1.5\" fill=\"#d4be94\"/><rect x=\"10\" y=\"33\" width=\"24\" height=\"10\" rx=\"1.5\" fill=\"#d4be94\"/></svg>"
+}

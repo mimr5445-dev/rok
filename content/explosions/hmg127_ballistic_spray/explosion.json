@@ -1,0 +1,17 @@
+{
+  "id": "hmg127_ballistic_spray",
+  "label": "رشق باليستي 12.7×108 مم",
+  "kind": "heavy_ballistic_spray",
+  "baseRadius": 22,
+  "shockwaveRings": 1,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 12,
+  "debrisChunkCount": 10,
+  "sparkCount": 24,
+  "leavesCrater": false,
+  "coreColor": "#fde68a",
+  "ringColor": "#ea580c",
+  "sparkColor": "#fbbf24",
+  "smokeColor": "#475569",
+  "soundEvent": "unit_technical_pickup_impact"
+}

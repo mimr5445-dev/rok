@@ -1,0 +1,31 @@
+{
+  "id": "vulcan_drone",
+  "label": "مسيّرة انقضاضية KD-12 فولكان",
+  "domain": "air",
+  "kind": "air",
+  "extends": "_air",
+  "speed": 215,
+  "turnRate": 3.4,
+  "scale": 54,
+  "radius": 23,
+  "behavior": "kamikaze",
+  "ability": {
+    "mode": "airstrike",
+    "label": "انقضاض متشظٍ (تدمير ذاتي)",
+    "shortLabel": "انقضاض KD-12",
+    "category": "air",
+    "accentColor": "#f97316",
+    "radius": 68
+  },
+  "identity": {
+    "codeName": "KD-12",
+    "referenceCard": "/assets/aistudio/Attack_drone_reference_sheet_b17c39df_2K_51d4225a.jpg",
+    "profileSpec": "بدن مخفي بأجنحة عالية وذيل على شكل V، قبة مستشعر بصري/حراري أمامية، ومروحة دفع خلفية.",
+    "armamentSpec": "رأس حربي شديد الانفجار متشظٍ داخلي مع صاعق تصادمي أمامي.",
+    "combatBehaviorSpec": "تحليق ثابت ثم انقضاض حاد بميلان المقدمة للأسفل وتدمير ذاتي لحظة الاصطدام بالهدف.",
+    "impactSpec": "انفجار شديد الانفجار متشظٍ بحلقات دمار متحدة المركز وأكثر من 20 شعاع شظايا قطرياً.",
+    "explosionProfileId": "vulcan_he_frag",
+    "soundFolder": "content/sounds/units/vulcan_drone/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><polygon points=\"56,32 34,26 14,10 18,28 8,32 18,36 14,54 34,38\" fill=\"#4f5663\"/><circle cx=\"48\" cy=\"32\" r=\"3\" fill=\"#38bdf8\"/></svg>"
+}

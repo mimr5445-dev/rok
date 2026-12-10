@@ -1,0 +1,31 @@
+{
+  "id": "nimitz_carrier",
+  "label": "حاملة طائرات نيميتز (CVN-68)",
+  "domain": "sea",
+  "kind": "ship",
+  "extends": "_carrier",
+  "speed": 52,
+  "turnRate": 0.95,
+  "scale": 98,
+  "radius": 38,
+  "behavior": "carrier_sortie",
+  "ability": {
+    "mode": "airstrike",
+    "label": "إقلاع مقاتلة F/A-18",
+    "shortLabel": "طلعة F/A-18",
+    "category": "naval",
+    "accentColor": "#38bdf8",
+    "radius": 62
+  },
+  "identity": {
+    "codeName": "CVN-68",
+    "referenceCard": "/assets/aistudio/Aircraft_carrier_reference_card___575d3d69_aaeb9a2f.jpg",
+    "profileSpec": "مدرج طيران مائل بعلامات الإقلاع الصفراء، جزيرة قيادة جانبية، مصاعد طائرات، ورادار دوار.",
+    "armamentSpec": "مقلاع بخاري لإطلاق مقاتلات F/A-18 Hornet مع درع صد العادم ومنظومة إطلاق صواريخ سطح-جو.",
+    "combatBehaviorSpec": "وميض بخار من المقلاع الأمامي مع إقلاع مقاتلة F/A-18 تحلق في قوس جوي نحو الهدف.",
+    "impactSpec": "انفجار تكتيكي أبيض-سماوي مع موجات صدمية مائية وعمود رذاذ في البحر أو ضربة دقيقة على اليابسة.",
+    "explosionProfileId": "carrier_water_detonation",
+    "soundFolder": "content/sounds/units/nimitz_carrier/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><polygon points=\"6,24 54,18 60,32 54,46 6,40\" fill=\"#5f7085\"/><line x1=\"10\" y1=\"34\" x2=\"56\" y2=\"24\" stroke=\"#eab308\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><rect x=\"30\" y=\"37\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#8fa0b5\"/></svg>"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ak762_impact",
+  "label": "أثر إصابة 7.62×39 مم",
+  "kind": "ballistic_kinetic",
+  "baseRadius": 12,
+  "shockwaveRings": 0,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 8,
+  "debrisChunkCount": 4,
+  "sparkCount": 14,
+  "leavesCrater": false,
+  "coreColor": "#fef08a",
+  "ringColor": "#f59e0b",
+  "sparkColor": "#fde047",
+  "smokeColor": "#64748b",
+  "soundEvent": "unit_yemeni_combatant_impact"
+}

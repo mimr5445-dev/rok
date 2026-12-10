@@ -1,0 +1,3603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>مختبر هندسة محركات RTS ثنائية الأبعاد — محاكي معمارية Rusted Warfare</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora Style Tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --font-headline: 'Noto Sans Arabic', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans Arabic', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: 0;
+      --label-tracking: 0;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Focused Tool Type Scale */
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.15rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.2vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Navigation */
+    .lab-header {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-md);
+      border-bottom: var(--hairline);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .header-title-wrap {
+      max-width: 68ch;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .title-main {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--on-surface);
+    }
+
+    .subtitle-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    /* Typography & Aurora Treatments */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .section-desc {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 0.9375rem;
+    }
+
+    .subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Metric Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Status Chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: 0.2rem var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      width: fit-content;
+    }
+
+    .chip-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .chip-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .chip-amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border: 1px solid color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+
+    .chip-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 24%, transparent);
+      border-color: var(--error);
+    }
+
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="number"], input[type="text"], select, textarea {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+    }
+
+    select {
+      padding-left: var(--space-lg);
+      cursor: pointer;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 84px;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    /* Asymmetric Lab Layouts */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .lab-split-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .canvas-frame {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-frame canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Lockstep 14-Step Grid */
+    .steps-14-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+
+    .step-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: grid;
+      gap: 2px;
+      font-size: 0.78rem;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .step-item.is-current {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .step-item.is-fault {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--primary);
+    }
+
+    /* Comparison Boxes */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .comp-card {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .comp-correct {
+      background: var(--sage-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+
+    .comp-fault {
+      background: var(--error-tint);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* AST Tree */
+    .ast-canvas {
+      min-height: 260px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+      direction: ltr;
+    }
+
+    .ast-node-box {
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      display: inline-grid;
+      gap: 2px;
+      min-width: 140px;
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+    }
+
+    .ast-node-true {
+      border-color: var(--tertiary);
+      background: var(--sage-tint);
+    }
+
+    .ast-node-false {
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+
+    .ast-node-num {
+      border-color: var(--primary);
+      background: var(--cyan-tint);
+    }
+
+    .ast-children {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      padding-left: var(--space-md);
+      border-left: 1px dashed var(--outline);
+      flex-wrap: wrap;
+    }
+
+    /* Shader Swatches */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .swatch-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+    }
+
+    .swatch-btn.is-selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      margin-left: var(--space-xs);
+    }
+
+    /* Event Log & Queue */
+    .log-list {
+      max-height: 185px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+    }
+
+    .log-entry {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.875rem;
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Container Queries & Responsive */
+    .card-wrapper { container-type: inline-size; }
+
+    @container (max-width: 580px) {
+      .lab-split-equal { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 920px) {
+      .lab-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+      .lab-header { padding: var(--space-md) var(--space-sm); }
+      .panel { padding: var(--space-md); }
+      .lab-split-equal { grid-template-columns: 1fr; }
+      .dual-input { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="lab-header">
+    <div class="header-top">
+      <div class="header-title-wrap">
+        <h1 class="title-main">مختبر هندسة محركات RTS ثنائية الأبعاد</h1>
+        <p class="subtitle-lede">
+          منصة اختبار ومحاكاة حية مبنية على التحليل المعماري لمحرك <bdi dir="ltr">Rusted Warfare v1.15</bdi> (بروتوكول <bdi dir="ltr">176</bdi>): حلقة المحاكاة الحتمية ذات الـ 14 خطوة ونموذج <bdi dir="ltr">Lockstep</bdi>، خط عرض <bdi dir="ltr">Double Buffer</bdi> ومظللات ألوان الفرق، مقيم شجرة <bdi dir="ltr">LogicBoolean AST</bdi>، وخوارزمية <bdi dir="ltr">Bidirectional A*</bdi> مع الفهرس المكاني.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="persistence-status" class="status-chip chip-cyan">الحالة: جاهز</span>
+        <button type="button" id="btn-reset-all" class="btn btn-danger" onclick="handleResetAll(this)">
+          إعادة ضبط جميع المختبرات
+        </button>
+      </div>
+    </div>
+    <nav class="nav-strip" aria-label="أقسام المختبر">
+      <a class="nav-pill" href="#lab-lockstep">1. حلقة المحاكاة و Lockstep</a>
+      <a class="nav-pill" href="#lab-animation">2. الرسوم والتنعيم و Double Buffer</a>
+      <a class="nav-pill" href="#lab-ast">3. محرك المنطق LogicBoolean AST</a>
+      <a class="nav-pill" href="#lab-pathfinding">4. المسارات Bidirectional A* و SpatialGrid</a>
+      <a class="nav-pill" href="#lab-matrix">5. منضدة المقارنة ومصفوفة الموثوقية</a>
+    </nav>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- ============================================================ -->
+    <!-- MODULE 1: DETERMINISTIC FIXED-TICK LOOP & LOCKSTEP           -->
+    <!-- ============================================================ -->
+    <section id="lab-lockstep" class="section-block" aria-labelledby="title-lockstep">
+      <div class="section-header">
+        <div>
+          <h2 id="title-lockstep" class="section-title">1. محاكي حلقة المحاكاة الحتمية وقفل الإطار (Deterministic Fixed-Tick &amp; Lockstep)</h2>
+          <p class="section-desc">
+            بدلاً من نقل إحداثيات كل وحدة عبر الشبكة، ينفذ كل عميل <bdi dir="ltr">GameEngine.a(dt)</bdi> بترتيب صارم من 14 خطوة، وتُرسل الأوامر فقط لتُجدول في إطار مستقبلي <bdi dir="ltr">T + Q</bdi>. انقر داخل ساحة <bdi dir="ltr">Peer A</bdi> أو <bdi dir="ltr">Peer B</bdi> لإصدار أمر حركة، أو احقن تأخيراً شبكياً وانحرافاً لمراقبة قفل الإطار وبصمات <bdi dir="ltr">Checksum</bdi> كل <bdi dir="ltr">300</bdi> تكة.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="ls-toggle-btn" class="btn btn-primary" onclick="toggleLockstepRun()">تشغيل المحاكاة</button>
+          <button type="button" class="btn" onclick="stepLockstepOnce()">تكة واحدة (+1)</button>
+          <button type="button" class="btn" onclick="jumpToNextChecksum()">القفز لفحص 300</button>
+          <button type="button" class="btn" onclick="resetLockstepLab()">إعادة ضبط 1</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <span class="data-label">الإطار المنطقي (gameTick / bx)</span>
+          <div id="ls-kpi-tick" class="metric-value">0</div>
+          <span id="ls-kpi-time" class="metric-delta">الزمن المنطقي: 0.00s</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">الإطار المحجوز (nextBlockingFrame)</span>
+          <div id="ls-kpi-blocking" class="metric-value">8</div>
+          <span id="ls-kpi-q" class="metric-delta">نافذة الاستباق Q = 8 إطارات (133ms)</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">بصمة الحالة (Peer A vs Peer B)</span>
+          <div id="ls-kpi-hash" class="metric-value">0x00000000</div>
+          <span id="ls-kpi-hash-b" class="metric-delta">Peer B: 0x00000000</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">حالة التزامن (Sync / Barrier)</span>
+          <div id="ls-kpi-status" class="status-chip chip-sage">متطابق (SYNCED)</div>
+          <span id="ls-kpi-next300" class="metric-delta">الفحص الدوري التالي عند التكة: 300</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="controls-grid">
+          <div class="control-field">
+            <label class="control-label" for="ls-dt-slider">
+              <span>زمن التكة المنطقية <bdi dir="ltr">dt (ms)</bdi></span>
+              <span id="ls-dt-readout" class="mono-num">16.67 ms</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ls-dt-slider" min="10" max="50" step="0.5" value="16.67" oninput="syncLsDtFromSlider(this.value)">
+              <input type="number" id="ls-dt-num" min="10" max="50" step="0.5" value="16.67" oninput="syncLsDtFromNum(this.value)" aria-label="قيمة dt بالملي ثانية">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ls-q-slider">
+              <span>نافذة الاستباق <bdi dir="ltr">Q (Frames)</bdi></span>
+              <span id="ls-q-readout" class="mono-num">8 frames</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ls-q-slider" min="2" max="16" step="1" value="8" oninput="syncLsQFromSlider(this.value)">
+              <input type="number" id="ls-q-num" min="2" max="16" step="1" value="8" oninput="syncLsQFromNum(this.value)" aria-label="عدد إطارات الاستباق Q">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ls-lat-slider">
+              <span>تأخير الشبكة المصطنع <bdi dir="ltr">(Peer B Latency)</bdi></span>
+              <span id="ls-lat-readout" class="mono-num">40 ms</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ls-lat-slider" min="0" max="450" step="10" value="40" oninput="syncLsLatFromSlider(this.value)">
+              <input type="number" id="ls-lat-num" min="0" max="450" step="10" value="40" oninput="syncLsLatFromNum(this.value)" aria-label="تأخير الشبكة بالملي ثانية">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ls-speed-select">معامل السرعة <bdi dir="ltr">bt</bdi></label>
+            <select id="ls-speed-select" onchange="setLsSpeed(this.value)">
+              <option value="1" selected>1x (مقفل في الشبكة والإعادة)</option>
+              <option value="2">2x (فردي فقط — يسرّع التكة)</option>
+              <option value="4">4x (فردي فقط)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="issueDemoCommand('move')">إصدار أمر هجوم/تحرك (T+Q)</button>
+          <button type="button" class="btn" onclick="issueDemoCommand('spawn')">أمر إنتاج وحدة جديدة (T+Q)</button>
+          <button type="button" id="ls-stall-btn" class="btn btn-danger" onclick="togglePacketStall()">تعليق حزمة الشبكة (Blocking Frame)</button>
+          <button type="button" class="btn btn-danger" onclick="injectDesyncFault()">حقن خطأ: تنفيذ فوري بدون Q / تعديل غير متزامن</button>
+          <button type="button" class="btn" onclick="triggerResync()">إعادة المزامنة (Resync Snapshot)</button>
+        </div>
+
+        <div class="lab-split">
+          <div class="card-wrapper">
+            <div class="lab-split-equal">
+              <div class="well">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-xs);">
+                  <strong style="font-size:0.875rem;">العميل A (المضيف المرجعي)</strong>
+                  <span class="status-chip chip-cyan">Authoritative</span>
+                </div>
+                <div class="canvas-frame" style="min-height: 240px; height: 240px;">
+                  <canvas id="ls-canvas-a" aria-label="ساحة العميل الأول"></canvas>
+                </div>
+              </div>
+              <div class="well">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-xs);">
+                  <strong style="font-size:0.875rem;">العميل B (النظير الشبكي)</strong>
+                  <span id="ls-peer-b-badge" class="status-chip chip-sage">متصل</span>
+                </div>
+                <div class="canvas-frame" style="min-height: 240px; height: 240px;">
+                  <canvas id="ls-canvas-b" aria-label="ساحة العميل الثاني"></canvas>
+                </div>
+              </div>
+            </div>
+            <p id="ls-fault-banner" class="section-desc" style="margin-top: var(--space-sm);"></p>
+          </div>
+
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 class="subhead">طابور الأوامر المجدولة <bdi dir="ltr">(CommandController)</bdi></h3>
+              <span class="data-label">منفذ في الخطوة 04</span>
+            </div>
+            <div id="ls-cmd-queue" class="log-list">
+              <div class="log-entry"><span>لا توجد أوامر مجدولة حالياً — انقر على الساحة لإصدار أمر.</span></div>
+            </div>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">سجل Checksum والفحص (كل 300 تكة)</h3>
+            <div id="ls-log-list" class="log-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="subhead" style="margin-bottom: var(--space-xs);">خطوات التكة الـ 14 داخل <bdi dir="ltr">GameEngine.a(float dt)</bdi></h3>
+          <div id="ls-steps-grid" class="steps-14-grid"></div>
+        </div>
+
+        <div class="comparison-grid">
+          <div class="comp-card comp-correct">
+            <strong>السلوك الصحيح (تطبيق <bdi dir="ltr">Command</bdi> عند <bdi dir="ltr">T+Q</bdi> بالخطوة 04)</strong>
+            <span>يمر كل أمر عبر <bdi dir="ltr">CommandController</bdi> ويُنفذ قبل تحديث الوحدات (09) والمقذوفات (12)، مع حجب التكة <bdi dir="ltr">(bx &gt;= nextBlockingFrame)</bdi> عند تأخر الشبكة. النتيجة: <bdi dir="ltr">Checksum A == Checksum B</bdi> دائماً.</span>
+          </div>
+          <div class="comp-card comp-fault">
+            <strong>الخطأ البنيوي (تنفيذ فوري محلي أو كسر ترتيب الخطوات)</strong>
+            <span>تطبيق الإدخال فوراً على <bdi dir="ltr">Peer B</bdi> دون جدولة <bdi dir="ltr">T+Q</bdi> أو تعديل متغيرات الوحدة خارج التكة يُظهر استجابة ظاهرية أسرع، لكنه ينتج اختلاف إحداثيات يلتقطه <bdi dir="ltr">ChecksumCalculator</bdi> كـ <bdi dir="ltr">DESYNC</bdi> عند التكة 300.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODULE 2: ANIMATION, KEYFRAMING & DOUBLE BUFFER              -->
+    <!-- ============================================================ -->
+    <section id="lab-animation" class="section-block" aria-labelledby="title-animation">
+      <div class="section-header">
+        <div>
+          <h2 id="title-animation" class="section-title">2. مختبر الرسوم المتحركة والتنعيم والتبديل المزدوج (Keyframes, Easing &amp; Double Buffer)</h2>
+          <p class="section-desc">
+            اختبر الفصل بين خيط المحاكاة <bdi dir="ltr">(GameThread)</bdi> وخيط العرض <bdi dir="ltr">(RenderThread)</bdi> عبر قفل التبديل المزدوج <bdi dir="ltr">(ReentrantLock + Back/Front Buffer)</bdi>، واضبط الإطارات المفتاحية، معادلات التنعيم، ومظللات ألوان الفريق <bdi dir="ltr">(Team Color GLSL Shaders)</bdi> المطبقة فعلياً على البكسلات.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="anim-toggle-btn" class="btn btn-primary" onclick="toggleAnimRun()">إيقاف مؤقت</button>
+          <button type="button" class="btn" onclick="resetAnimLab()">إعادة ضبط 2</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <span class="data-label">الزمن المعياري للدورة (t)</span>
+          <div id="anim-kpi-t" class="metric-value">0.000</div>
+          <span id="anim-kpi-eq" class="metric-delta">f(t) = 0.000 (Ease-Out)</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">الإحداثيات المستوفاة (X, Y, θ, Scale)</span>
+          <div id="anim-kpi-pose" class="metric-value">0, 0, 0°</div>
+          <span id="anim-kpi-scale" class="metric-delta">الحجم: 1.00x</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">نسبة التحديث (GameThread vs RenderThread)</span>
+          <div id="anim-kpi-rates" class="metric-value">12 Hz / 60 FPS</div>
+          <span class="metric-delta">استيفاء بيني alpha بين مخزنين</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">مزامنة Double Buffer (tryLock)</span>
+          <div id="anim-kpi-locks" class="metric-value">0 swaps</div>
+          <span id="anim-kpi-shader" class="metric-delta">Shader: pureGreenTeamColor</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="controls-grid">
+          <div class="control-field">
+            <label class="control-label" for="anim-easing-select">معادلة التنعيم (Easing Function)</label>
+            <select id="anim-easing-select" onchange="setAnimEasing(this.value)">
+              <option value="linear">Linear — خطي f(t) = t</option>
+              <option value="easeIn">Ease-In (Quad) — تسارع f(t) = t²</option>
+              <option value="easeOut" selected>Ease-Out (Quad) — تباطؤ f(t) = 1 - (1 - t)²</option>
+              <option value="easeInOut">Ease-In-Out (Cubic) — منحنى S متناظر</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="anim-dur-slider">
+              <span>مدة دورة الحركة (ثانية)</span>
+              <span id="anim-dur-readout" class="mono-num">2.2 s</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="anim-dur-slider" min="0.6" max="4.5" step="0.1" value="2.2" oninput="syncAnimDurSlider(this.value)">
+              <input type="number" id="anim-dur-num" min="0.6" max="4.5" step="0.1" value="2.2" oninput="syncAnimDurNum(this.value)" aria-label="مدة الحركة بالثواني">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="anim-tickrate-slider">
+              <span>تردد <bdi dir="ltr">GameThread (Hz)</bdi></span>
+              <span id="anim-tickrate-readout" class="mono-num">12 Hz</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="anim-tickrate-slider" min="4" max="60" step="1" value="12" oninput="syncAnimTickSlider(this.value)">
+              <input type="number" id="anim-tickrate-num" min="4" max="60" step="1" value="12" oninput="syncAnimTickNum(this.value)" aria-label="تردد خيط المحاكاة بالهرتز">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="anim-shader-select">مظلل لون الفريق <bdi dir="ltr">(Shader)</bdi></label>
+            <select id="anim-shader-select" onchange="setAnimShader(this.value)">
+              <option value="pureGreenTeamColor" selected>pureGreenTeamColor (استبدال القناة الخضراء)</option>
+              <option value="hueShiftTeamColor">hueShiftTeamColor (إزاحة درجة اللون)</option>
+              <option value="hueAddTeamColor">hueAddTeamColor (إضافة صبغة لونية)</option>
+              <option value="plain">plain (خامة أصلية بدون تلوين)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-field">
+            <label class="control-label" for="anim-k1-x">
+              <span>إطار مفتاحي 1 — إزاحة X</span>
+              <span id="anim-k1-x-out" class="mono-num">220 px</span>
+            </label>
+            <input type="range" id="anim-k1-x" min="40" max="280" step="5" value="220" oninput="setAnimKeyframe('x', this.value)">
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="anim-k1-rot">
+              <span>إطار مفتاحي 1 — الدوران</span>
+              <span id="anim-k1-rot-out" class="mono-num">90°</span>
+            </label>
+            <input type="range" id="anim-k1-rot" min="-180" max="360" step="5" value="90" oninput="setAnimKeyframe('rot', this.value)">
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="anim-k1-scale">
+              <span>إطار مفتاحي 1 — الحجم (Scale)</span>
+              <span id="anim-k1-scale-out" class="mono-num">1.45x</span>
+            </label>
+            <input type="range" id="anim-k1-scale" min="0.6" max="2.2" step="0.05" value="1.45" oninput="setAnimKeyframe('scale', this.value)">
+          </div>
+
+          <div class="control-field">
+            <span class="control-label">لون الفريق المستهدف</span>
+            <div class="swatch-row">
+              <button type="button" class="swatch-btn is-selected" data-team="#63c7d6" onclick="setAnimTeamColor('#63c7d6', this)">
+                <span class="swatch-dot" style="background: var(--primary);"></span>أزرق
+              </button>
+              <button type="button" class="swatch-btn" data-team="#f27474" onclick="setAnimTeamColor('#f27474', this)">
+                <span class="swatch-dot" style="background: var(--error);"></span>أحمر
+              </button>
+              <button type="button" class="swatch-btn" data-team="#87d69b" onclick="setAnimTeamColor('#87d69b', this)">
+                <span class="swatch-dot" style="background: var(--tertiary);"></span>أخضر
+              </button>
+              <button type="button" class="swatch-btn" data-team="#e8b954" onclick="setAnimTeamColor('#e8b954', this)">
+                <span class="swatch-dot" style="background: var(--data-3);"></span>ذهبي
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <h3 class="subhead">مقارنة العرض المباشرة: Double Buffer + Lerp مقابل التحديث الخام</h3>
+              <span class="data-label">خيط العرض ثابت عند 60 FPS</span>
+            </div>
+            <div class="canvas-frame" style="min-height: 290px; height: 290px;">
+              <canvas id="anim-stage-canvas" aria-label="مقارنة حركة الوحدة بتقنية Double Buffer مقابل عدم الاستيفاء"></canvas>
+            </div>
+            <p class="section-desc">
+              لاحظ في النصف العلوي كيف تتحرك الدبابة (المعالجة بمظلل البكسل الفعلي) بنعومة كاملة عند <bdi dir="ltr">60 FPS</bdi> عبر استيفاء المخزن الخلفي والأمامي، بينما يظهر التقطيع البصري في النصف السفلي إذا قرأ العرض من التكة المنطقية الخام (مثل <bdi dir="ltr">12 Hz</bdi>) دون <bdi dir="ltr">Interpolation</bdi>.
+            </p>
+          </div>
+
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <h3 class="subhead">منحنى التنعيم <bdi dir="ltr">f(t)</bdi> وحالة تبادل المخازن</h3>
+            <div class="canvas-frame" style="min-height: 230px; height: 230px;">
+              <canvas id="anim-curve-canvas" aria-label="منحنى دالة التنعيم وحالة التبديل المزدوج"></canvas>
+            </div>
+            <div id="anim-formula-box" class="well" style="font-family: var(--font-label); font-size: 0.82rem; direction: ltr; text-align: left;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODULE 3: LOGICBOOLEAN AST & UNIT MEMORY EVALUATOR           -->
+    <!-- ============================================================ -->
+    <section id="lab-ast" class="section-block" aria-labelledby="title-ast">
+      <div class="section-header">
+        <div>
+          <h2 id="title-ast" class="section-title">3. محرك تقييم المنطق الشرطي وشجرة التعبير (<bdi dir="ltr">LogicBoolean AST &amp; @memory</bdi>)</h2>
+          <p class="section-desc">
+            في <bdi dir="ltr">Rusted Warfare</bdi> لا يُعاد تحليل النصوص في كل تكة؛ بل يُترجم <bdi dir="ltr">autoTrigger</bdi> عند التحميل إلى شجرة <bdi dir="ltr">AST</bdi> تُقيّم في الخطوة 13 على سياق <bdi dir="ltr">VariableScope</bdi>. عدّل الشرط أو غيّر حالة الوحدة لترى تقييم كل عقدة وتنفيذ الإجراء فورياً.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="executeAstTick()">تنفيذ تكة منطقية (خطوة 13)</button>
+          <button type="button" class="btn" onclick="resetAstLab()">إعادة ضبط 3</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <span class="data-label">نتيجة تقييم الشجرة (AST Root)</span>
+          <div id="ast-kpi-result" class="status-chip chip-sage">TRUE (محقق)</div>
+          <span id="ast-kpi-nodes" class="metric-delta">عدد العقد المحللة: 0 عقدة</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">حالة المورد والذخيرة (@memory)</span>
+          <div id="ast-kpi-mem" class="metric-value">ammo: 0 | lvl: 2</div>
+          <span id="ast-kpi-cd" class="metric-delta">التبريد المتبقي: 0.0s</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">حالة الحدث التلقائي (autoTrigger)</span>
+          <div id="ast-kpi-action" class="metric-value">جاهز للتشغيل</div>
+          <span id="ast-kpi-triggers" class="metric-delta">إجمالي مرات التنفيذ: 0</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="control-field">
+          <span class="control-label">قوالب INI جاهزة من مواصفات المودات الرسمية:</span>
+          <div class="btn-row">
+            <button type="button" class="btn" onclick="loadAstPreset('retreat')">تراجع تلقائي ([action_retreat])</button>
+            <button type="button" class="btn" onclick="loadAstPreset('priorityAttack')">أولوية استهداف البنائين ([action_priorityAttack])</button>
+            <button type="button" class="btn" onclick="loadAstPreset('reload')">إعادة تذخير ([action_reload])</button>
+            <button type="button" class="btn" onclick="loadAstPreset('xpCheck')">قراءة ذاكرة هدف آخر (readUnitMemory)</button>
+          </div>
+        </div>
+
+        <div class="control-field">
+          <label class="control-label" for="ast-expr-input">
+            <span>تعبير <bdi dir="ltr">autoTrigger</bdi> الحي (يدعم <bdi dir="ltr">and / or / not / + - * / &lt; &gt; &lt;= &gt;= == !=</bdi>):</span>
+            <span id="ast-parse-status" class="status-chip chip-sage">صيغة صالحة</span>
+          </label>
+          <textarea id="ast-expr-input" class="code-input" oninput="evaluateAstLive()">if self.hp < self.maxHp * 0.35 and not self.isMoving or (memory.ammo < 1 and self.energy >= 10)</textarea>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-field">
+            <label class="control-label" for="ast-hp-slider">
+              <span>صحة الوحدة <bdi dir="ltr">self.hp</bdi> (من <bdi dir="ltr">maxHp=1000</bdi>)</span>
+              <span id="ast-hp-out" class="mono-num">300</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-hp-slider" min="0" max="1000" step="10" value="300" oninput="syncAstVarSlider('hp', this.value)">
+              <input type="number" id="ast-hp-num" min="0" max="1000" step="10" value="300" oninput="syncAstVarNum('hp', this.value)" aria-label="صحة الوحدة">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ast-energy-slider">
+              <span>الطاقة <bdi dir="ltr">self.energy</bdi></span>
+              <span id="ast-energy-out" class="mono-num">25</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-energy-slider" min="0" max="100" step="1" value="25" oninput="syncAstVarSlider('energy', this.value)">
+              <input type="number" id="ast-energy-num" min="0" max="100" step="1" value="25" oninput="syncAstVarNum('energy', this.value)" aria-label="طاقة الوحدة">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ast-ammo-slider">
+              <span>الذاكرة <bdi dir="ltr">memory.ammo</bdi></span>
+              <span id="ast-ammo-out" class="mono-num">0</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-ammo-slider" min="0" max="10" step="1" value="0" oninput="syncAstVarSlider('ammo', this.value)">
+              <input type="number" id="ast-ammo-num" min="0" max="10" step="1" value="0" oninput="syncAstVarNum('ammo', this.value)" aria-label="الذخيرة في الذاكرة">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ast-level-slider">
+              <span>الذاكرة <bdi dir="ltr">memory.level</bdi></span>
+              <span id="ast-level-out" class="mono-num">2</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-level-slider" min="1" max="5" step="1" value="2" oninput="syncAstVarSlider('level', this.value)">
+              <input type="number" id="ast-level-num" min="1" max="5" step="1" value="2" oninput="syncAstVarNum('level', this.value)" aria-label="مستوى الوحدة في الذاكرة">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ast-builders-slider">
+              <span><bdi dir="ltr">numberOfUnitsInEnemyTeam(builder)</bdi></span>
+              <span id="ast-builders-out" class="mono-num">2</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-builders-slider" min="0" max="8" step="1" value="2" oninput="syncAstVarSlider('enemyBuilders', this.value)">
+              <input type="number" id="ast-builders-num" min="0" max="8" step="1" value="2" oninput="syncAstVarNum('enemyBuilders', this.value)" aria-label="عدد البنائين الأعداء">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="ast-targetlvl-slider">
+              <span><bdi dir="ltr">customTarget1.readUnitMemory('level')</bdi></span>
+              <span id="ast-targetlvl-out" class="mono-num">1</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="ast-targetlvl-slider" min="0" max="5" step="1" value="1" oninput="syncAstVarSlider('targetLevel', this.value)">
+              <input type="number" id="ast-targetlvl-num" min="0" max="5" step="1" value="1" oninput="syncAstVarNum('targetLevel', this.value)" aria-label="مستوى الهدف المخصص">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="ast-moving-btn" class="btn" onclick="toggleAstBool('isMoving')">self.isMoving: false</button>
+          <button type="button" id="ast-overheat-btn" class="btn" onclick="toggleAstBool('overheated')">memory.overheated: false</button>
+          <button type="button" class="btn" onclick="advanceAstCooldown()">تقدم التبريد (-1.0s)</button>
+        </div>
+
+        <div class="lab-split">
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 class="subhead">شجرة التقييم الحية <bdi dir="ltr">(Compiled LogicBoolean AST)</bdi></h3>
+              <span class="data-label">تلوين مباشر لكل عقدة</span>
+            </div>
+            <div id="ast-tree-container" class="ast-canvas"></div>
+          </div>
+
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <h3 class="subhead">سجل الأحداث وتأثيرات التنفيذ</h3>
+            <div id="ast-event-log" class="log-list">
+              <div class="log-entry"><span>اضغط «تنفيذ تكة منطقية» لتشغيل الفعل عند تحقق الشرط.</span></div>
+            </div>
+            <div class="comp-card comp-correct" style="margin-top: var(--space-xs);">
+              <strong>التمييز المعماري: وقت التحميل vs وقت التشغيل</strong>
+              <span>ثوابت <bdi dir="ltr">@global / @define</bdi> وماكرو <bdi dir="ltr">${...}</bdi> تُحل لمرة واحدة عند تحميل INI، بينما <bdi dir="ltr">@memory</bdi> وشجرة <bdi dir="ltr">LogicBoolean AST</bdi> تعيش في الذاكرة لتُقيّم في <bdi dir="ltr">O(nodes)</bdi> دون إعادة تحليل نصي.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODULE 4: BIDIRECTIONAL A* & SPATIAL GRID SIMULATOR          -->
+    <!-- ============================================================ -->
+    <section id="lab-pathfinding" class="section-block" aria-labelledby="title-pathfinding">
+      <div class="section-header">
+        <div>
+          <h2 id="title-pathfinding" class="section-title">4. محاكي البحث عن المسارات والفهرس المكاني (<bdi dir="ltr">Bidirectional A* &amp; SpatialGrid</bdi>)</h2>
+          <p class="section-desc">
+            ارسم العوائق مباشرة على شبكة <bdi dir="ltr">28×18</bdi>، وانقل البداية والهدف لمقارنة خوارزمية <bdi dir="ltr">Bidirectional A*</bdi> المعتمدة في <bdi dir="ltr">PathFinder(k.l)</bdi> مقابل <bdi dir="ltr">A*</bdi> أحادي الاتجاه، مع قياس أثر عمال <bdi dir="ltr">PathSolverRunner</bdi> وبوابة التزامن وإعادة بناء <bdi dir="ltr">SpatialGrid.a()</bdi> كل تكة.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="runPathSearch(true)">تشغيل البحث المتدرج</button>
+          <button type="button" class="btn" onclick="runPathSearch(false)">حل فوري</button>
+          <button type="button" class="btn" onclick="resetPathLab()">إعادة ضبط 4</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <span class="data-label">العقد المفحوصة (Bidirectional vs Standard A*)</span>
+          <div id="pf-kpi-explored" class="metric-value">0 vs 0</div>
+          <span id="pf-kpi-saving" class="metric-delta">وفر الاستكشاف: 0%</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">طول المسار وزمن الحسم (Barrier)</span>
+          <div id="pf-kpi-length" class="metric-value">0 خطوة</div>
+          <span id="pf-kpi-barrier" class="metric-delta">تأخر البوابة: 0 إطارات</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">استعلامات الفهرس المكاني (SpatialGrid vs O(N²))</span>
+          <div id="pf-kpi-spatial" class="metric-value">0 عملية</div>
+          <span id="pf-kpi-speedup" class="metric-delta">تقليص المقارنات: 0x</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="controls-grid">
+          <div class="control-field">
+            <span class="control-label">أداة التحرير على الخريطة:</span>
+            <div class="btn-row">
+              <button type="button" id="pf-brush-wall" class="btn btn-active" onclick="setPathBrush('wall')">رسم/مسح عائق</button>
+              <button type="button" id="pf-brush-start" class="btn" onclick="setPathBrush('start')">نقل البداية (S)</button>
+              <button type="button" id="pf-brush-goal" class="btn" onclick="setPathBrush('goal')">نقل الهدف (G)</button>
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="pf-preset-select">قوالب التضاريس</label>
+            <select id="pf-preset-select" onchange="loadPathPreset(this.value)">
+              <option value="chokepoint" selected>ممر ضيق وعقبة مركزية</option>
+              <option value="maze">متاهة متداخلة</option>
+              <option value="islands">جزر وممرات مائية</option>
+              <option value="blocked">مسار مغلق (لا يوجد حل)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="pf-algo-select">نمط البحث</label>
+            <select id="pf-algo-select" onchange="runPathSearch(false)">
+              <option value="bidirectional" selected>Bidirectional A* (المرجع المعتمد)</option>
+              <option value="unidirectional">Standard A* (أحادي الاتجاه)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="pf-workers-slider">
+              <span>عمال البحث <bdi dir="ltr">PathSolverRunner</bdi></span>
+              <span id="pf-workers-out" class="mono-num">4 threads</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="pf-workers-slider" min="1" max="8" step="1" value="4" oninput="syncPfWorkersSlider(this.value)">
+              <input type="number" id="pf-workers-num" min="1" max="8" step="1" value="4" oninput="syncPfWorkersNum(this.value)" aria-label="عدد عمال البحث">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="pf-units-slider">
+              <span>كثافة الوحدات (لـ <bdi dir="ltr">SpatialGrid</bdi> والبوابة)</span>
+              <span id="pf-units-out" class="mono-num">400 وحدة</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="pf-units-slider" min="50" max="3000" step="50" value="400" oninput="syncPfUnitsSlider(this.value)">
+              <input type="number" id="pf-units-num" min="50" max="3000" step="50" value="400" oninput="syncPfUnitsNum(this.value)" aria-label="عدد الوحدات في الفهرس المكاني">
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label class="control-label" for="pf-cell-slider">
+              <span>مقاس خلية <bdi dir="ltr">SpatialGrid</bdi></span>
+              <span id="pf-cell-out" class="mono-num">4×4 بلاطات</span>
+            </label>
+            <div class="dual-input">
+              <input type="range" id="pf-cell-slider" min="2" max="9" step="1" value="4" oninput="syncPfCellSlider(this.value)">
+              <input type="number" id="pf-cell-num" min="2" max="9" step="1" value="4" oninput="syncPfCellNum(this.value)" aria-label="حجم خلية الفهرس المكاني">
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <h3 class="subhead">خريطة الشبكة <bdi dir="ltr">(28×18)</bdi> وحدود خلايا <bdi dir="ltr">SpatialGrid</bdi></h3>
+              <div class="btn-row">
+                <span class="status-chip chip-cyan">بحث أمامي (S)</span>
+                <span class="status-chip chip-amber">بحث عكسي (G)</span>
+                <span class="status-chip chip-sage">المسار ونقطة الالتقاء</span>
+              </div>
+            </div>
+            <div class="canvas-frame" style="min-height: 360px; height: 360px;">
+              <canvas id="pf-canvas" aria-label="شبكة البحث عن المسار ثنائية الاتجاه والفهرس المكاني"></canvas>
+            </div>
+            <p id="pf-status-text" class="section-desc"></p>
+          </div>
+
+          <div class="well" style="display:grid; gap: var(--space-sm);">
+            <h3 class="subhead">تحليل الأداء وعنق الزجاجة (<bdi dir="ltr">Bottleneck Telemetry</bdi>)</h3>
+            <div id="pf-telemetry-box" style="display:grid; gap: var(--space-xs);"></div>
+            <div class="comp-card comp-correct">
+              <strong>النهج المعماري: <bdi dir="ltr">Bidirectional A* + GC-Free byte[] + SpatialGrid</bdi></strong>
+              <span>يعمل بحث <bdi dir="ltr">PathSolverRunner</bdi> في مصفوفات بايت محجوزة مسبقاً دون تخصيص كائنات، ويقلص <bdi dir="ltr">SpatialGrid</bdi> استعلامات القرب من <bdi dir="ltr">O(N²)</bdi> إلى بحث محلي داخل الخلايا المجاورة في الخطوة 11.</span>
+            </div>
+            <div class="comp-card comp-fault">
+              <strong>عنق الزجاجة: بوابة <bdi dir="ltr">PathFinder.e()</bdi></strong>
+              <span>عند إصدار أمر جماعي لمئات الوحدات دفعة واحدة، تنتظر التكة المنطقية اكتمال العمال لمنع اختلاف المسارات بين العملاء (حفاظاً على الحتمية).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODULE 5: COMPARISON & EVIDENCE MATRIX                       -->
+    <!-- ============================================================ -->
+    <section id="lab-matrix" class="section-block" aria-labelledby="title-matrix">
+      <div class="section-header">
+        <div>
+          <h2 id="title-matrix" class="section-title">5. مصفوفة الموثوقية المعمارية وفصل الحقائق عن الفرضيات</h2>
+          <p class="section-desc">
+            مرجع هندسي مباشر مستخلص من ملف التحليل المعماري لإصدار <bdi dir="ltr">Rusted Warfare v1.15</bdi>، لفصل العناصر المؤكدة بالفحص عن الافتراضات المرفوضة عند تصميم نواة <bdi dir="ltr">RTS</bdi> مشابهة.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-active" data-filter="all" onclick="filterMatrix('all', this)">الكل</button>
+          <button type="button" class="btn" data-filter="confirmed" onclick="filterMatrix('confirmed', this)">مؤكد بالفحص</button>
+          <button type="button" class="btn" data-filter="analysis" onclick="filterMatrix('analysis', this)">تحليل مرجّح</button>
+          <button type="button" class="btn" data-filter="rejected" onclick="filterMatrix('rejected', this)">مرفوض / غير مثبت</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر / النظام المعماري</th>
+              <th>التصنيف</th>
+              <th>الدليل الهندسي والقيد المرجعي</th>
+              <th>أثره عند إعادة بناء تطبيق RTS</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ======================================================================
+       SHARED THEME & PERSISTENCE HELPERS
+       ====================================================================== */
+    function cssToken(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    const THEME = {
+      bg: cssToken('--background', '#0c1214'),
+      surfaceLow: cssToken('--surface-container-low', '#111a1e'),
+      surface: cssToken('--surface-container', '#152024'),
+      surfaceHigh: cssToken('--surface-container-high', '#1c2a30'),
+      text: cssToken('--on-surface', '#edf3f5'),
+      textMuted: cssToken('--on-surface-variant', '#94a8b0'),
+      outline: cssToken('--outline', '#38515c'),
+      outlineVar: cssToken('--outline-variant', '#213138'),
+      primary: cssToken('--primary', '#63c7d6'),
+      tertiary: cssToken('--tertiary', '#87d69b'),
+      amber: cssToken('--data-3', '#e8b954'),
+      coral: cssToken('--data-4', '#f08c70'),
+      error: cssToken('--error', '#f27474'),
+      context: cssToken('--data-context', '#415861')
+    };
+
+    let saveTimer = null;
+    function scheduleStateSave() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const badge = document.getElementById('persistence-status');
+        if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') {
+          if (badge) badge.textContent = 'الحالة: محفوظة محلياً في الجلسة';
+          return;
+        }
+        try {
+          const payload = gatherAppState();
+          await window.notebookAppApi.setAppState(payload);
+          if (badge) {
+            badge.textContent = 'تم الحفظ التلقائي';
+            badge.className = 'status-chip chip-sage';
+          }
+        } catch (err) {
+          if (badge) {
+            badge.textContent = 'تعذر الحفظ';
+            badge.className = 'status-chip chip-amber';
+          }
+        }
+      }, 220);
+    }
+
+    function gatherAppState() {
+      return {
+        ls: {
+          dt: lsState.dt,
+          q: lsState.q,
+          latencyMs: lsState.latencyMs,
+          speedMult: lsState.speedMult
+        },
+        anim: {
+          easing: animState.easing,
+          duration: animState.duration,
+          tickRate: animState.tickRate,
+          shader: animState.shader,
+          teamColor: animState.teamColor,
+          kf1X: animState.kf1X,
+          kf1Rot: animState.kf1Rot,
+          kf1Scale: animState.kf1Scale
+        },
+        ast: {
+          expr: astState.expr,
+          hp: astState.vars.hp,
+          energy: astState.vars.energy,
+          ammo: astState.vars.ammo,
+          level: astState.vars.level,
+          enemyBuilders: astState.vars.enemyBuilders,
+          targetLevel: astState.vars.targetLevel,
+          isMoving: astState.vars.isMoving,
+          overheated: astState.vars.overheated
+        },
+        pf: {
+          preset: pfState.preset,
+          algo: pfState.algo,
+          workers: pfState.workers,
+          unitsCount: pfState.unitsCount,
+          cellSize: pfState.cellSize,
+          start: pfState.start,
+          goal: pfState.goal
+        }
+      };
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'اضغط مجدداً لتأكيد إعادة الضبط الكاملة';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'إعادة ضبط جميع المختبرات';
+          }
+        }, 3200);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'إعادة ضبط جميع المختبرات';
+      resetLockstepLab();
+      resetAnimLab();
+      resetAstLab();
+      resetPathLab();
+      const badge = document.getElementById('persistence-status');
+      if (badge) {
+        badge.textContent = 'تمت إعادة ضبط جميع المختبرات';
+        badge.className = 'status-chip chip-cyan';
+      }
+      scheduleStateSave();
+    }
+
+    /* ======================================================================
+       MODULE 1: DETERMINISTIC FIXED-TICK LOOP & LOCKSTEP SIMULATOR
+       ====================================================================== */
+    const STEPS_14 = [
+      { id: '01', name: 'تطبيق معامل السرعة bt', detail: '1x شبكة / 2x-4x فردي' },
+      { id: '02', name: 'تحديث الشبكة NetEngine.c(dt)', detail: 'فحص nextBlockingFrame' },
+      { id: '03', name: 'تجميع الزمن المنطقي by', detail: 'by += dt * 16.666f' },
+      { id: '04', name: 'CommandController.c()', detail: 'تطبيق أوامر التكة المستحقة' },
+      { id: '05', name: 'معالجة ReplayEngine', detail: 'تسجيل الأوامر في التدفق' },
+      { id: '06', name: 'زيادة gameTick (bx)', detail: 'تحريك عداد الإطار المنطقي' },
+      { id: '07', name: 'مسح أعلام الفرق', detail: 'PlayerState.g(dt)' },
+      { id: '08', name: 'تحديث الضباب والرؤية', detail: 'MapEngine.e(dt)' },
+      { id: '09', name: 'تحديث الوحدات والذكاء', detail: 'UnitInstance.bF() و .a(dt)' },
+      { id: '10', name: 'تحديث العناصر المولدة', detail: 'معالجة الكائنات الجديدة' },
+      { id: '11', name: 'إعادة بناء SpatialGrid.a()', detail: 'فهرسة المواقع المكانية' },
+      { id: '12', name: 'تحديث المقذوفات', detail: 'OrderableUnit.g(dt)' },
+      { id: '13', name: 'LogicBoolean و Timers', detail: 'CustomUnit.s(dt)' },
+      { id: '14', name: 'تنظيف الجثث دورياً', detail: 'كل 1000 إطار (>70 جثة)' }
+    ];
+
+    function createPeerWorld() {
+      return {
+        tick: 0,
+        logicTimeSec: 0,
+        units: [
+          { id: 1, x: 55, y: 70, tx: 55, ty: 70, hp: 100, speed: 1.9, team: 1, cooldown: 0 },
+          { id: 2, x: 55, y: 125, tx: 55, ty: 125, hp: 100, speed: 1.9, team: 1, cooldown: 0 },
+          { id: 3, x: 75, y: 175, tx: 75, ty: 175, hp: 120, speed: 1.6, team: 1, cooldown: 0 },
+          { id: 4, x: 255, y: 120, tx: 255, ty: 120, hp: 150, speed: 1.2, team: 2, cooldown: 0 }
+        ],
+        projectiles: [],
+        commands: []
+      };
+    }
+
+    const lsState = {
+      running: false,
+      dt: 16.67,
+      q: 8,
+      latencyMs: 40,
+      speedMult: 1,
+      stalled: false,
+      activeStep: 0,
+      nextBlockingFrame: 8,
+      inFlightPackets: [],
+      peerA: createPeerWorld(),
+      peerB: createPeerWorld(),
+      hashA: 0,
+      hashB: 0,
+      desynced: false,
+      faultMessage: '',
+      logs: [],
+      accumulatorMs: 0,
+      lastTime: 0
+    };
+
+    function computeWorldChecksum(world) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < world.units.length; i++) {
+        const u = world.units[i];
+        const vals = [u.id, Math.round(u.x * 100), Math.round(u.y * 100), Math.round(u.tx * 100), Math.round(u.ty * 100), Math.round(u.hp * 10)];
+        for (let k = 0; k < vals.length; k++) {
+          h ^= (vals[k] & 0xffffffff);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+      }
+      h ^= world.units.length;
+      h = Math.imul(h, 16777619) >>> 0;
+      return h >>> 0;
+    }
+
+    function applyCommandToWorld(world, cmd) {
+      if (cmd.type === 'move') {
+        for (let i = 0; i < world.units.length; i++) {
+          const u = world.units[i];
+          if (u.team === 1) {
+            u.tx = Math.max(16, Math.min(300, cmd.x + (i - 1) * 18));
+            u.ty = Math.max(16, Math.min(220, cmd.y + (i % 2 === 0 ? -14 : 14)));
+          }
+        }
+      } else if (cmd.type === 'spawn') {
+        const nextId = world.units.length + 1;
+        world.units.push({
+          id: nextId,
+          x: 42,
+          y: 45 + ((nextId * 27) % 140),
+          tx: 130,
+          ty: 115,
+          hp: 100,
+          speed: 1.8,
+          team: 1,
+          cooldown: 0
+        });
+      }
+    }
+
+    function stepWorld14(world, dtSec, pendingCmdsForTick) {
+      // Step 04: CommandController.c()
+      for (let i = 0; i < pendingCmdsForTick.length; i++) {
+        applyCommandToWorld(world, pendingCmdsForTick[i]);
+      }
+      // Step 06: increment gameTick
+      world.tick += 1;
+      world.logicTimeSec += dtSec;
+
+      // Step 09: Update live units deterministically
+      for (let i = 0; i < world.units.length; i++) {
+        const u = world.units[i];
+        const dx = u.tx - u.x;
+        const dy = u.ty - u.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1.5) {
+          const step = Math.min(dist, u.speed);
+          u.x += (dx / dist) * step;
+          u.y += (dy / dist) * step;
+        }
+        if (u.team === 2) {
+          // Deterministic patrol oscillation
+          u.ty = 120 + Math.sin(world.tick * 0.05) * 48;
+        }
+        // Simple deterministic firing at team 2
+        if (u.team === 1) {
+          if (u.cooldown > 0) u.cooldown--;
+          const target = world.units.find(t => t.team === 2 && t.hp > 0);
+          if (target && u.cooldown === 0 && Math.hypot(target.x - u.x, target.y - u.y) < 120) {
+            world.projectiles.push({ x: u.x, y: u.y, tx: target.x, ty: target.y, life: 12 });
+            u.cooldown = 36;
+          }
+        }
+      }
+
+      // Step 12: Update projectiles
+      for (let i = world.projectiles.length - 1; i >= 0; i--) {
+        const p = world.projectiles[i];
+        p.x += (p.tx - p.x) * 0.28;
+        p.y += (p.ty - p.y) * 0.28;
+        p.life -= 1;
+        if (p.life <= 0) {
+          const target = world.units.find(t => t.team === 2 && t.hp > 0);
+          if (target) target.hp = Math.max(10, target.hp - 2);
+          world.projectiles.splice(i, 1);
+        }
+      }
+    }
+
+    function advanceOneLockstepTick(highlightStep) {
+      // Check blocking barrier (Step 02)
+      if (lsState.stalled && lsState.peerA.tick >= lsState.nextBlockingFrame) {
+        lsState.activeStep = 2;
+        lsState.faultMessage = `توقفت المحاكاة عند الإطار ${lsState.peerA.tick} (LOCKSTEP_WAIT): لم تصل دفعة الأوامر للإطار المحجوز ${lsState.nextBlockingFrame}.`;
+        renderLockstepUI();
+        return false;
+      }
+
+      // Advance in-flight network packets for Peer B
+      const now = performance.now();
+      for (let i = lsState.inFlightPackets.length - 1; i >= 0; i--) {
+        const pkt = lsState.inFlightPackets[i];
+        if (!lsState.stalled && now >= pkt.deliverAt) {
+          lsState.peerB.commands.push(pkt.cmd);
+          lsState.inFlightPackets.splice(i, 1);
+        }
+      }
+
+      const targetTick = lsState.peerA.tick + 1;
+      const cmdsA = lsState.peerA.commands.filter(c => c.execTick === targetTick);
+      const cmdsB = lsState.peerB.commands.filter(c => c.execTick === targetTick);
+      lsState.peerA.commands = lsState.peerA.commands.filter(c => c.execTick > targetTick);
+      lsState.peerB.commands = lsState.peerB.commands.filter(c => c.execTick > targetTick);
+
+      const dtSec = lsState.dt / 1000;
+      stepWorld14(lsState.peerA, dtSec, cmdsA);
+      stepWorld14(lsState.peerB, dtSec, cmdsB);
+
+      if (!lsState.stalled) {
+        lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+      }
+
+      lsState.activeStep = highlightStep ? ((lsState.activeStep % 14) + 1) : 13;
+
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+
+      // Periodic 300-tick ChecksumCalculator verification
+      if (lsState.peerA.tick % 300 === 0) {
+        const match = lsState.hashA === lsState.hashB;
+        lsState.desynced = !match;
+        const hexA = '0x' + lsState.hashA.toString(16).toUpperCase().padStart(8, '0');
+        const hexB = '0x' + lsState.hashB.toString(16).toUpperCase().padStart(8, '0');
+        lsState.logs.unshift({
+          tick: lsState.peerA.tick,
+          text: match
+            ? `فحص Checksum دوري: تطابق تام (${hexA})`
+            : `تحذير DESYNC! Host=${hexA} ≠ PeerB=${hexB}`,
+          ok: match
+        });
+        if (lsState.logs.length > 14) lsState.logs.pop();
+        if (!match) {
+          lsState.faultMessage = `تم التقاط انحراف الحالة (DESYNC) عند التكة ${lsState.peerA.tick}: بصمة المضيف تختلف عن العميل B. يتطلب ذلك إرسال لقطة Resync.`;
+        }
+      }
+      return true;
+    }
+
+    function issueCommandAt(x, y, type) {
+      const execTick = lsState.peerA.tick + lsState.q;
+      const cmd = {
+        id: Math.floor(Math.random() * 9000 + 1000),
+        type: type,
+        x: Math.round(x),
+        y: Math.round(y),
+        issuedTick: lsState.peerA.tick,
+        execTick: execTick
+      };
+      lsState.peerA.commands.push(cmd);
+      // Schedule delivery to Peer B after network latency
+      lsState.inFlightPackets.push({
+        cmd: Object.assign({}, cmd),
+        deliverAt: performance.now() + lsState.latencyMs
+      });
+      lsState.logs.unshift({
+        tick: lsState.peerA.tick,
+        text: `أمر ${type === 'move' ? 'تحرك' : 'إنتاج'} مجدول للتنفيذ عند T+Q = ${execTick}`,
+        ok: true
+      });
+      if (lsState.logs.length > 14) lsState.logs.pop();
+      renderLockstepUI();
+    }
+
+    function issueDemoCommand(type) {
+      const rx = 120 + Math.round(Math.random() * 115);
+      const ry = 45 + Math.round(Math.random() * 140);
+      issueCommandAt(rx, ry, type);
+    }
+
+    function togglePacketStall() {
+      lsState.stalled = !lsState.stalled;
+      const btn = document.getElementById('ls-stall-btn');
+      if (btn) {
+        btn.textContent = lsState.stalled ? 'استئناف حزم الشبكة' : 'تعليق حزمة الشبكة (Blocking Frame)';
+        btn.classList.toggle('btn-active', lsState.stalled);
+      }
+      if (!lsState.stalled) {
+        lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+        lsState.faultMessage = '';
+      }
+      renderLockstepUI();
+    }
+
+    function injectDesyncFault() {
+      // Simulate structural violation: mutating Peer B unit directly without CommandController
+      const u = lsState.peerB.units[0];
+      if (u) {
+        u.x = Math.min(280, u.x + 42);
+        u.hp = Math.max(15, u.hp - 35);
+      }
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+      lsState.desynced = lsState.hashA !== lsState.hashB;
+      lsState.faultMessage = `تم حقن مخالفة بنيوية في Peer B (تعديل حالة مباشرة بدون Command T+Q). اضغط «القفز لفحص 300» أو شغّل المحاكاة لرؤية ChecksumCalculator يلتقط الـ DESYNC عند مضاعف 300!`;
+      lsState.logs.unshift({
+        tick: lsState.peerA.tick,
+        text: `حقن خلل: تحريك/تعديل وحدة في Peer B خارج طابور الأوامر`,
+        ok: false
+      });
+      if (lsState.logs.length > 14) lsState.logs.pop();
+      renderLockstepUI();
+    }
+
+    function triggerResync() {
+      lsState.peerB = JSON.parse(JSON.stringify(lsState.peerA));
+      lsState.inFlightPackets = [];
+      lsState.desynced = false;
+      lsState.stalled = false;
+      lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+      lsState.faultMessage = 'تمت إعادة مزامنة العميل B من لقطة المضيف المرجعي (SyncPacket Resync).';
+      const btn = document.getElementById('ls-stall-btn');
+      if (btn) {
+        btn.textContent = 'تعليق حزمة الشبكة (Blocking Frame)';
+        btn.classList.remove('btn-active');
+      }
+      lsState.logs.unshift({
+        tick: lsState.peerA.tick,
+        text: `Resync Snapshot: تمت استعادة تطابق Peer B مع المضيف`,
+        ok: true
+      });
+      if (lsState.logs.length > 14) lsState.logs.pop();
+      renderLockstepUI();
+    }
+
+    function toggleLockstepRun() {
+      lsState.running = !lsState.running;
+      const btn = document.getElementById('ls-toggle-btn');
+      if (btn) btn.textContent = lsState.running ? 'إيقاف مؤقت' : 'تشغيل المحاكاة';
+    }
+
+    function stepLockstepOnce() {
+      lsState.running = false;
+      const btn = document.getElementById('ls-toggle-btn');
+      if (btn) btn.textContent = 'تشغيل المحاكاة';
+      advanceOneLockstepTick(true);
+      renderLockstepUI();
+    }
+
+    function jumpToNextChecksum() {
+      const rem = 300 - (lsState.peerA.tick % 300);
+      for (let i = 0; i < rem; i++) {
+        // Flush delayed packets during fast-forward unless explicitly stalled
+        if (!lsState.stalled) {
+          for (let j = lsState.inFlightPackets.length - 1; j >= 0; j--) {
+            lsState.peerB.commands.push(lsState.inFlightPackets[j].cmd);
+            lsState.inFlightPackets.splice(j, 1);
+          }
+        }
+        if (!advanceOneLockstepTick(false)) break;
+      }
+      renderLockstepUI();
+    }
+
+    function resetLockstepLab() {
+      lsState.running = false;
+      lsState.dt = 16.67;
+      lsState.q = 8;
+      lsState.latencyMs = 40;
+      lsState.speedMult = 1;
+      lsState.stalled = false;
+      lsState.activeStep = 0;
+      lsState.nextBlockingFrame = 8;
+      lsState.inFlightPackets = [];
+      lsState.peerA = createPeerWorld();
+      lsState.peerB = createPeerWorld();
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+      lsState.desynced = false;
+      lsState.faultMessage = '';
+      lsState.logs = [{ tick: 0, text: 'تهيئة العالم الحتمي: Peer A و Peer B متطابقان.', ok: true }];
+
+      const mapSet = [
+        ['ls-dt-slider', 16.67], ['ls-dt-num', 16.67],
+        ['ls-q-slider', 8], ['ls-q-num', 8],
+        ['ls-lat-slider', 40], ['ls-lat-num', 40]
+      ];
+      mapSet.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+      const sp = document.getElementById('ls-speed-select'); if (sp) sp.value = '1';
+      const tbtn = document.getElementById('ls-toggle-btn'); if (tbtn) tbtn.textContent = 'تشغيل المحاكاة';
+      const sbtn = document.getElementById('ls-stall-btn');
+      if (sbtn) { sbtn.textContent = 'تعليق حزمة الشبكة (Blocking Frame)'; sbtn.classList.remove('btn-active'); }
+      renderLockstepUI();
+    }
+
+    function syncLsDtFromSlider(v) {
+      lsState.dt = parseFloat(v) || 16.67;
+      const el = document.getElementById('ls-dt-num'); if (el) el.value = lsState.dt;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function syncLsDtFromNum(v) {
+      const clamped = Math.max(10, Math.min(50, parseFloat(v) || 16.67));
+      lsState.dt = clamped;
+      const el = document.getElementById('ls-dt-slider'); if (el) el.value = clamped;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function syncLsQFromSlider(v) {
+      lsState.q = parseInt(v, 10) || 8;
+      const el = document.getElementById('ls-q-num'); if (el) el.value = lsState.q;
+      if (!lsState.stalled) lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function syncLsQFromNum(v) {
+      const clamped = Math.max(2, Math.min(16, parseInt(v, 10) || 8));
+      lsState.q = clamped;
+      const el = document.getElementById('ls-q-slider'); if (el) el.value = clamped;
+      if (!lsState.stalled) lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function syncLsLatFromSlider(v) {
+      lsState.latencyMs = parseInt(v, 10) || 0;
+      const el = document.getElementById('ls-lat-num'); if (el) el.value = lsState.latencyMs;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function syncLsLatFromNum(v) {
+      const clamped = Math.max(0, Math.min(450, parseInt(v, 10) || 0));
+      lsState.latencyMs = clamped;
+      const el = document.getElementById('ls-lat-slider'); if (el) el.value = clamped;
+      renderLockstepUI(); scheduleStateSave();
+    }
+    function setLsSpeed(v) {
+      lsState.speedMult = parseInt(v, 10) || 1;
+      renderLockstepUI(); scheduleStateSave();
+    }
+
+    function drawPeerCanvas(canvasId, world, accentColor, isDesynced) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const w = canvas.clientWidth || 300;
+      const h = canvas.clientHeight || 240;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle tactical grid
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const sx = w / 320;
+      const sy = h / 240;
+
+      // Target waypoints
+      for (let i = 0; i < world.units.length; i++) {
+        const u = world.units[i];
+        if (u.team === 1 && Math.hypot(u.tx - u.x, u.ty - u.y) > 3) {
+          ctx.strokeStyle = THEME.context;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(u.x * sx, u.y * sy);
+          ctx.lineTo(u.tx * sx, u.ty * sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Units
+      for (let i = 0; i < world.units.length; i++) {
+        const u = world.units[i];
+        const ux = u.x * sx;
+        const uy = u.y * sy;
+        ctx.fillStyle = u.team === 1 ? accentColor : THEME.coral;
+        ctx.beginPath();
+        ctx.roundRect(ux - 9, uy - 9, 18, 18, 4);
+        ctx.fill();
+
+        // HP bar
+        const hpRatio = Math.max(0, Math.min(1, u.hp / (u.team === 2 ? 150 : 120)));
+        ctx.fillStyle = THEME.surfaceHigh;
+        ctx.fillRect(ux - 10, uy - 15, 20, 3);
+        ctx.fillStyle = u.team === 1 ? THEME.tertiary : THEME.amber;
+        ctx.fillRect(ux - 10, uy - 15, 20 * hpRatio, 3);
+      }
+
+      // Projectiles
+      ctx.fillStyle = THEME.amber;
+      for (let i = 0; i < world.projectiles.length; i++) {
+        const p = world.projectiles[i];
+        ctx.beginPath();
+        ctx.arc(p.x * sx, p.y * sy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (isDesynced) {
+        ctx.strokeStyle = THEME.error;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, w - 4, h - 4);
+      }
+    }
+
+    function renderLockstepUI() {
+      const elTick = document.getElementById('ls-kpi-tick');
+      const elTime = document.getElementById('ls-kpi-time');
+      const elBlock = document.getElementById('ls-kpi-blocking');
+      const elQ = document.getElementById('ls-kpi-q');
+      const elHash = document.getElementById('ls-kpi-hash');
+      const elHashB = document.getElementById('ls-kpi-hash-b');
+      const elStatus = document.getElementById('ls-kpi-status');
+      const elNext300 = document.getElementById('ls-kpi-next300');
+
+      if (elTick) elTick.textContent = String(lsState.peerA.tick);
+      if (elTime) elTime.textContent = `الزمن المنطقي: ${lsState.peerA.logicTimeSec.toFixed(2)}s`;
+      if (elBlock) elBlock.textContent = String(lsState.nextBlockingFrame);
+      const lookaheadMs = Math.round(lsState.q * lsState.dt);
+      if (elQ) elQ.textContent = `نافذة الاستباق Q = ${lsState.q} إطارات (${lookaheadMs}ms)`;
+
+      const hexA = '0x' + lsState.hashA.toString(16).toUpperCase().padStart(8, '0');
+      const hexB = '0x' + lsState.hashB.toString(16).toUpperCase().padStart(8, '0');
+      if (elHash) elHash.textContent = hexA;
+      if (elHashB) elHashB.textContent = `Peer B: ${hexB}`;
+
+      const next300 = lsState.peerA.tick === 0 ? 300 : Math.ceil((lsState.peerA.tick + 1) / 300) * 300;
+      if (elNext300) elNext300.textContent = `الفحص الدوري التالي عند التكة: ${next300}`;
+
+      if (elStatus) {
+        if (lsState.desynced) {
+          elStatus.textContent = 'انحراف حالة (DESYNC)';
+          elStatus.className = 'status-chip chip-error';
+        } else if (lsState.stalled && lsState.peerA.tick >= lsState.nextBlockingFrame) {
+          elStatus.textContent = 'محجوب انتظاراً للشبكة (BLOCKED)';
+          elStatus.className = 'status-chip chip-amber';
+        } else {
+          elStatus.textContent = 'متطابق (SYNCED)';
+          elStatus.className = 'status-chip chip-sage';
+        }
+      }
+
+      const peerBBadge = document.getElementById('ls-peer-b-badge');
+      if (peerBBadge) {
+        if (lsState.desynced) {
+          peerBBadge.textContent = 'مختلف عن المضيف';
+          peerBBadge.className = 'status-chip chip-error';
+        } else if (lsState.stalled) {
+          peerBBadge.textContent = 'حزمة معلقة';
+          peerBBadge.className = 'status-chip chip-amber';
+        } else {
+          peerBBadge.textContent = `تأخير ${lsState.latencyMs}ms`;
+          peerBBadge.className = 'status-chip chip-sage';
+        }
+      }
+
+      const dtRead = document.getElementById('ls-dt-readout'); if (dtRead) dtRead.textContent = `${lsState.dt} ms`;
+      const qRead = document.getElementById('ls-q-readout'); if (qRead) qRead.textContent = `${lsState.q} frames`;
+      const latRead = document.getElementById('ls-lat-readout'); if (latRead) latRead.textContent = `${lsState.latencyMs} ms`;
+
+      const faultBanner = document.getElementById('ls-fault-banner');
+      if (faultBanner) {
+        faultBanner.textContent = lsState.faultMessage || 'انقر داخل أي ساحة لإرسال أمر تحرك مجدول إلى T + Q لكلا الطرفين.';
+      }
+
+      // Render Queue
+      const queueBox = document.getElementById('ls-cmd-queue');
+      if (queueBox) {
+        const qItems = lsState.peerA.commands.slice(0, 6);
+        if (qItems.length === 0) {
+          queueBox.innerHTML = `<div class="log-entry"><span>الطابور فارغ حالياً — الأوامر القادمة تُجدول عند T+${lsState.q}</span></div>`;
+        } else {
+          queueBox.innerHTML = qItems.map(c => `
+            <div class="log-entry">
+              <span>#${c.id} (${c.type === 'move' ? `تحرك إلى ${c.x},${c.y}` : 'إنتاج وحدة'})</span>
+              <span class="status-chip chip-cyan">ينفذ عند T=${c.execTick}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Render Logs
+      const logBox = document.getElementById('ls-log-list');
+      if (logBox) {
+        logBox.innerHTML = lsState.logs.map(l => `
+          <div class="log-entry">
+            <span>[T=${l.tick}] ${l.text}</span>
+            <span class="status-chip ${l.ok ? 'chip-sage' : 'chip-error'}">${l.ok ? 'OK' : 'FAULT'}</span>
+          </div>
+        `).join('');
+      }
+
+      // Render 14 steps
+      const stepsBox = document.getElementById('ls-steps-grid');
+      if (stepsBox) {
+        stepsBox.innerHTML = STEPS_14.map((s, idx) => {
+          const isCur = lsState.activeStep === idx + 1;
+          const isFault = lsState.stalled && lsState.peerA.tick >= lsState.nextBlockingFrame && idx === 1;
+          const cls = isFault ? 'step-item is-fault' : (isCur ? 'step-item is-current' : 'step-item');
+          return `
+            <div class="${cls}">
+              <span class="step-num">STEP ${s.id}</span>
+              <strong style="font-size:0.8rem;">${s.name}</strong>
+              <span style="color:var(--on-surface-variant); font-size:0.72rem;">${s.detail}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      drawPeerCanvas('ls-canvas-a', lsState.peerA, THEME.primary, false);
+      drawPeerCanvas('ls-canvas-b', lsState.peerB, THEME.tertiary, lsState.desynced);
+    }
+
+    function initLockstepCanvasClicks() {
+      ['ls-canvas-a', 'ls-canvas-b'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.addEventListener('click', (e) => {
+          const rect = c.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 320;
+          const y = ((e.clientY - rect.top) / rect.height) * 240;
+          issueCommandAt(x, y, 'move');
+        });
+      });
+    }
+
+    /* ======================================================================
+       MODULE 2: ANIMATION, KEYFRAMING, EASING & DOUBLE BUFFER
+       ====================================================================== */
+    const animState = {
+      running: true,
+      easing: 'easeOut',
+      duration: 2.2,
+      tickRate: 12,
+      shader: 'pureGreenTeamColor',
+      teamColor: '#63c7d6',
+      kf1X: 220,
+      kf1Rot: 90,
+      kf1Scale: 1.45,
+      elapsedSec: 0,
+      tickAccSec: 0,
+      prevTickPose: { t: 0, x: 0, y: 0, rot: 0, scale: 1 },
+      currTickPose: { t: 0, x: 0, y: 0, rot: 0, scale: 1 },
+      swapCount: 0,
+      lastSwapAt: 0,
+      spriteCanvas: null
+    };
+
+    function applyEasing(t, mode) {
+      const clamped = Math.max(0, Math.min(1, t));
+      if (mode === 'linear') return clamped;
+      if (mode === 'easeIn') return clamped * clamped;
+      if (mode === 'easeOut') return 1 - (1 - clamped) * (1 - clamped);
+      // easeInOut cubic
+      return clamped < 0.5
+        ? 4 * clamped * clamped * clamped
+        : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return {
+        r: parseInt(clean.slice(0, 2), 16) || 99,
+        g: parseInt(clean.slice(2, 4), 16) || 199,
+        b: parseInt(clean.slice(4, 6), 16) || 214
+      };
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return [h, s, l];
+    }
+
+    function hslToRgb(h, s, l) {
+      if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      return [
+        Math.round(hue2rgb(p, q, h + 1/3) * 255),
+        Math.round(hue2rgb(p, q, h) * 255),
+        Math.round(hue2rgb(p, q, h - 1/3) * 255)
+      ];
+    }
+
+    // Build procedural 48x48 tank sprite with pure-green team mask pixels, then run Team Color Shader pixel pass
+    function rebuildTeamSprite() {
+      const off = document.createElement('canvas');
+      off.width = 48;
+      off.height = 48;
+      const octx = off.getContext('2d');
+
+      // Base hull (neutral metallic grey)
+      octx.fillStyle = '#47555e';
+      octx.fillRect(10, 12, 28, 24);
+      // Tracks
+      octx.fillStyle = '#242c30';
+      octx.fillRect(6, 10, 36, 5);
+      octx.fillRect(6, 33, 36, 5);
+      // Team color armor plates (pure green mask #00ff00)
+      octx.fillStyle = '#00ff00';
+      octx.fillRect(14, 15, 16, 18);
+      // Turret ring & barrel
+      octx.fillStyle = '#7c8f99';
+      octx.fillRect(18, 19, 10, 10);
+      octx.fillStyle = '#b0c2cc';
+      octx.fillRect(26, 22, 18, 4);
+      // Team stripe on turret
+      octx.fillStyle = '#00cc00';
+      octx.fillRect(19, 21, 5, 6);
+
+      if (animState.shader !== 'plain') {
+        const img = octx.getImageData(0, 0, 48, 48);
+        const d = img.data;
+        const team = hexToRgb(animState.teamColor);
+        const [teamH] = rgbToHsl(team.r, team.g, team.b);
+
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] === 0) continue;
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const isGreenMask = g > r * 1.4 && g > b * 1.4;
+          if (animState.shader === 'pureGreenTeamColor' && isGreenMask) {
+            const lum = g / 255;
+            d[i] = Math.round(team.r * lum);
+            d[i + 1] = Math.round(team.g * lum);
+            d[i + 2] = Math.round(team.b * lum);
+          } else if (animState.shader === 'hueShiftTeamColor' && isGreenMask) {
+            const [, s, l] = rgbToHsl(r, g, b);
+            const [nr, ng, nb] = hslToRgb(teamH, Math.min(1, s * 0.85), l * 0.9);
+            d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+          } else if (animState.shader === 'hueAddTeamColor') {
+            const factor = isGreenMask ? 0.8 : 0.16;
+            d[i] = Math.min(255, Math.round(r * (1 - factor) + team.r * factor));
+            d[i + 1] = Math.min(255, Math.round(g * (1 - factor) + team.g * factor));
+            d[i + 2] = Math.min(255, Math.round(b * (1 - factor) + team.b * factor));
+          }
+        }
+        octx.putImageData(img, 0, 0);
+      }
+      animState.spriteCanvas = off;
+    }
+
+    function computePoseAt(normT) {
+      // Ping-pong 0 -> 1 -> 0 for smooth cyclic demonstration
+      const ping = normT <= 0.5 ? normT * 2 : (1 - normT) * 2;
+      const e = applyEasing(ping, animState.easing);
+      return {
+        rawT: ping,
+        eased: e,
+        x: animState.kf1X * e,
+        y: Math.sin(e * Math.PI) * -28,
+        rot: animState.kf1Rot * e,
+        scale: 1 + (animState.kf1Scale - 1) * e
+      };
+    }
+
+    function toggleAnimRun() {
+      animState.running = !animState.running;
+      const btn = document.getElementById('anim-toggle-btn');
+      if (btn) btn.textContent = animState.running ? 'إيقاف مؤقت' : 'تشغيل الحركة';
+    }
+
+    function setAnimEasing(v) { animState.easing = v; updateAnimReadouts(); scheduleStateSave(); }
+    function setAnimShader(v) { animState.shader = v; rebuildTeamSprite(); updateAnimReadouts(); scheduleStateSave(); }
+    function setAnimTeamColor(hex, btn) {
+      animState.teamColor = hex;
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('is-selected'));
+      if (btn) btn.classList.add('is-selected');
+      rebuildTeamSprite();
+      scheduleStateSave();
+    }
+    function setAnimKeyframe(prop, val) {
+      const v = parseFloat(val);
+      if (prop === 'x') animState.kf1X = v;
+      if (prop === 'rot') animState.kf1Rot = v;
+      if (prop === 'scale') animState.kf1Scale = v;
+      updateAnimReadouts();
+      scheduleStateSave();
+    }
+    function syncAnimDurSlider(v) {
+      animState.duration = parseFloat(v) || 2.2;
+      const el = document.getElementById('anim-dur-num'); if (el) el.value = animState.duration;
+      updateAnimReadouts(); scheduleStateSave();
+    }
+    function syncAnimDurNum(v) {
+      const c = Math.max(0.6, Math.min(4.5, parseFloat(v) || 2.2));
+      animState.duration = c;
+      const el = document.getElementById('anim-dur-slider'); if (el) el.value = c;
+      updateAnimReadouts(); scheduleStateSave();
+    }
+    function syncAnimTickSlider(v) {
+      animState.tickRate = parseInt(v, 10) || 12;
+      const el = document.getElementById('anim-tickrate-num'); if (el) el.value = animState.tickRate;
+      updateAnimReadouts(); scheduleStateSave();
+    }
+    function syncAnimTickNum(v) {
+      const c = Math.max(4, Math.min(60, parseInt(v, 10) || 12));
+      animState.tickRate = c;
+      const el = document.getElementById('anim-tickrate-slider'); if (el) el.value = c;
+      updateAnimReadouts(); scheduleStateSave();
+    }
+
+    function resetAnimLab() {
+      animState.running = true;
+      animState.easing = 'easeOut';
+      animState.duration = 2.2;
+      animState.tickRate = 12;
+      animState.shader = 'pureGreenTeamColor';
+      animState.teamColor = '#63c7d6';
+      animState.kf1X = 220;
+      animState.kf1Rot = 90;
+      animState.kf1Scale = 1.45;
+      animState.elapsedSec = 0;
+      animState.swapCount = 0;
+
+      const setMap = [
+        ['anim-easing-select', 'easeOut'],
+        ['anim-shader-select', 'pureGreenTeamColor'],
+        ['anim-dur-slider', 2.2], ['anim-dur-num', 2.2],
+        ['anim-tickrate-slider', 12], ['anim-tickrate-num', 12],
+        ['anim-k1-x', 220], ['anim-k1-rot', 90], ['anim-k1-scale', 1.45]
+      ];
+      setMap.forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+      document.querySelectorAll('.swatch-btn').forEach(b => {
+        b.classList.toggle('is-selected', b.dataset.team === '#63c7d6');
+      });
+      const btn = document.getElementById('anim-toggle-btn'); if (btn) btn.textContent = 'إيقاف مؤقت';
+      rebuildTeamSprite();
+      updateAnimReadouts();
+    }
+
+    function updateAnimReadouts() {
+      const rDur = document.getElementById('anim-dur-readout'); if (rDur) rDur.textContent = `${animState.duration} s`;
+      const rTick = document.getElementById('anim-tickrate-readout'); if (rTick) rTick.textContent = `${animState.tickRate} Hz`;
+      const rX = document.getElementById('anim-k1-x-out'); if (rX) rX.textContent = `${animState.kf1X} px`;
+      const rRot = document.getElementById('anim-k1-rot-out'); if (rRot) rRot.textContent = `${animState.kf1Rot}°`;
+      const rSc = document.getElementById('anim-k1-scale-out'); if (rSc) rSc.textContent = `${animState.kf1Scale}x`;
+      const kRates = document.getElementById('anim-kpi-rates'); if (kRates) kRates.textContent = `${animState.tickRate} Hz / 60 FPS`;
+      const kSh = document.getElementById('anim-kpi-shader'); if (kSh) kSh.textContent = `Shader: ${animState.shader}`;
+
+      const eqMap = {
+        linear: 'f(t) = t',
+        easeIn: 'f(t) = t²',
+        easeOut: 'f(t) = 1 - (1 - t)²',
+        easeInOut: 'f(t) = 4t³ / 1 - (-2t+2)³/2'
+      };
+      const fBox = document.getElementById('anim-formula-box');
+      if (fBox) {
+        fBox.textContent = `Easing: ${eqMap[animState.easing]} | Buffer Lock: ReentrantLock.tryLock() | Sprite Pass: ${animState.shader}`;
+      }
+    }
+
+    function stepAndRenderAnim(dtSec) {
+      if (animState.running) {
+        animState.elapsedSec = (animState.elapsedSec + dtSec) % (animState.duration * 2);
+        animState.tickAccSec += dtSec;
+        const tickInterval = 1 / animState.tickRate;
+        while (animState.tickAccSec >= tickInterval) {
+          animState.tickAccSec -= tickInterval;
+          animState.prevTickPose = Object.assign({}, animState.currTickPose);
+          const normT = (animState.elapsedSec / (animState.duration * 2));
+          animState.currTickPose = computePoseAt(normT);
+          animState.swapCount += 1;
+          animState.lastSwapAt = performance.now();
+        }
+      }
+
+      const alpha = Math.min(1, animState.tickAccSec * animState.tickRate);
+      const interpPose = {
+        x: animState.prevTickPose.x + (animState.currTickPose.x - animState.prevTickPose.x) * alpha,
+        y: animState.prevTickPose.y + (animState.currTickPose.y - animState.prevTickPose.y) * alpha,
+        rot: animState.prevTickPose.rot + (animState.currTickPose.rot - animState.prevTickPose.rot) * alpha,
+        scale: animState.prevTickPose.scale + (animState.currTickPose.scale - animState.prevTickPose.scale) * alpha,
+        rawT: animState.currTickPose.rawT,
+        eased: animState.currTickPose.eased
+      };
+
+      // Update KPI readouts
+      const elT = document.getElementById('anim-kpi-t'); if (elT) elT.textContent = (interpPose.rawT || 0).toFixed(3);
+      const elEq = document.getElementById('anim-kpi-eq'); if (elEq) elEq.textContent = `f(t) = ${(interpPose.eased || 0).toFixed(3)} (${animState.easing})`;
+      const elPose = document.getElementById('anim-kpi-pose'); if (elPose) elPose.textContent = `${Math.round(interpPose.x)}, ${Math.round(interpPose.y)}, ${Math.round(interpPose.rot)}°`;
+      const elScale = document.getElementById('anim-kpi-scale'); if (elScale) elScale.textContent = `الحجم: ${interpPose.scale.toFixed(2)}x`;
+      const elLocks = document.getElementById('anim-kpi-locks'); if (elLocks) elLocks.textContent = `${animState.swapCount} swaps`;
+
+      // Draw Stage Canvas (Double Buffer vs Uninterpolated)
+      const stage = document.getElementById('anim-stage-canvas');
+      if (stage) {
+        const w = stage.clientWidth || 540;
+        const h = stage.clientHeight || 290;
+        if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
+        const ctx = stage.getContext('2d');
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const midY = Math.floor(h / 2);
+        // Divider
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+        const baseX = Math.max(55, w * 0.14);
+        const spanScale = Math.min(1, (w - 130) / 280);
+
+        // Top lane: Double Buffer + Render Interpolation
+        ctx.fillStyle = THEME.tertiary;
+        ctx.font = '600 12px "Geist Mono", monospace';
+        ctx.fillText('1) Double Buffer + Render Interpolation (60 FPS)', 14, 20);
+        drawTrackAndTank(ctx, baseX, midY * 0.54, interpPose, spanScale, THEME.tertiary);
+
+        // Bottom lane: Coupled / Uninterpolated GameThread raw snap
+        ctx.fillStyle = THEME.error;
+        ctx.fillText(`2) Raw Uninterpolated Tick (${animState.tickRate} Hz Stutter)`, 14, midY + 20);
+        drawTrackAndTank(ctx, baseX, midY + (h - midY) * 0.54, animState.currTickPose, spanScale, THEME.error);
+      }
+
+      // Draw Curve Canvas
+      const curve = document.getElementById('anim-curve-canvas');
+      if (curve) {
+        const w = curve.clientWidth || 360;
+        const h = curve.clientHeight || 230;
+        if (curve.width !== w || curve.height !== h) { curve.width = w; curve.height = h; }
+        const ctx = curve.getContext('2d');
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = 28;
+        const plotW = w - pad * 2;
+        const plotH = h - pad * 2 - 22;
+
+        // Grid
+        ctx.strokeStyle = THEME.outlineVar;
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+          const gy = pad + (plotH * g) / 4;
+          ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + plotW, gy); ctx.stroke();
+        }
+
+        // Easing curve
+        ctx.strokeStyle = THEME.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let s = 0; s <= 60; s++) {
+          const t = s / 60;
+          const ft = applyEasing(t, animState.easing);
+          const px = pad + t * plotW;
+          const py = pad + plotH * (1 - ft);
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current point
+        const curT = interpPose.rawT || 0;
+        const curF = applyEasing(curT, animState.easing);
+        ctx.fillStyle = THEME.tertiary;
+        ctx.beginPath();
+        ctx.arc(pad + curT * plotW, pad + plotH * (1 - curF), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Buffer indicator strip at bottom
+        const barY = h - 22;
+        const freshSwap = (performance.now() - animState.lastSwapAt) < 90;
+        ctx.fillStyle = freshSwap ? THEME.primary : THEME.surfaceHigh;
+        ctx.fillRect(pad, barY, plotW * 0.45, 14);
+        ctx.fillStyle = THEME.tertiary;
+        ctx.fillRect(pad + plotW * 0.55, barY, plotW * 0.45, 14);
+        ctx.fillStyle = THEME.text;
+        ctx.font = '11px "Geist Mono", monospace';
+        ctx.fillText('Back Buffer (GameThread)', pad + 6, barY + 11);
+        ctx.fillStyle = THEME.bg;
+        ctx.fillText('Front Buffer (RenderThread)', pad + plotW * 0.55 + 6, barY + 11);
+      }
+    }
+
+    function drawTrackAndTank(ctx, baseX, cy, pose, spanScale, lineCol) {
+      const endX = baseX + animState.kf1X * spanScale;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(baseX, cy); ctx.lineTo(endX, cy); ctx.stroke();
+
+      ctx.fillStyle = lineCol;
+      ctx.beginPath(); ctx.arc(baseX, cy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(endX, cy, 4, 0, Math.PI * 2); ctx.fill();
+
+      if (!animState.spriteCanvas) rebuildTeamSprite();
+      const tx = baseX + pose.x * spanScale;
+      const ty = cy + pose.y * 0.6;
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate((pose.rot * Math.PI) / 180);
+      ctx.scale(pose.scale, pose.scale);
+      ctx.drawImage(animState.spriteCanvas, -24, -24);
+      ctx.restore();
+    }
+
+    /* ======================================================================
+       MODULE 3: LOGICBOOLEAN AST & UNIT MEMORY EVALUATOR
+       ====================================================================== */
+    const astState = {
+      expr: 'if self.hp < self.maxHp * 0.35 and not self.isMoving or (memory.ammo < 1 and self.energy >= 10)',
+      vars: {
+        hp: 300,
+        maxHp: 1000,
+        energy: 25,
+        ammo: 0,
+        level: 2,
+        enemyBuilders: 2,
+        targetLevel: 1,
+        isMoving: false,
+        overheated: false
+      },
+      cooldownSec: 0,
+      triggerCount: 0,
+      lastAst: null,
+      logs: []
+    };
+
+    const AST_PRESETS = {
+      retreat: 'if self.hp < self.maxHp * 0.35 and not self.isMoving',
+      priorityAttack: "if numberOfUnitsInEnemyTeam(withTag='builder') > 0 and self.energy >= 25",
+      reload: 'if memory.ammo < 1 and self.energy >= 10 and not memory.overheated',
+      xpCheck: "if (memory.level >= 2 and customTarget1.readUnitMemory('level') >= 1) or self.hp == self.maxHp"
+    };
+
+    function loadAstPreset(key) {
+      const expr = AST_PRESETS[key];
+      if (!expr) return;
+      astState.expr = expr;
+      const inp = document.getElementById('ast-expr-input');
+      if (inp) inp.value = expr;
+      evaluateAstLive();
+      scheduleStateSave();
+    }
+
+    // Real Tokenizer & Recursive-Descent Parser for LogicBoolean
+    function tokenizeLogicBoolean(src) {
+      const tokens = [];
+      let i = 0;
+      const s = src.trim();
+      while (i < s.length) {
+        const ch = s[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (s.slice(i, i + 2).match(/^(<=|>=|==|!=)/)) {
+          tokens.push({ type: 'OP', val: s.slice(i, i + 2) });
+          i += 2; continue;
+        }
+        if ('<>+-*/(),'.includes(ch)) {
+          tokens.push({ type: ch === '(' || ch === ')' || ch === ',' ? 'PUNC' : 'OP', val: ch });
+          i++; continue;
+        }
+        if (ch === "'" || ch === '"') {
+          const quote = ch;
+          let j = i + 1;
+          let str = '';
+          while (j < s.length && s[j] !== quote) { str += s[j]; j++; }
+          if (j >= s.length) throw new Error('سلسلة نصية غير مغلقة');
+          tokens.push({ type: 'STR', val: str });
+          i = j + 1; continue;
+        }
+        if (/[0-9.]/.test(ch)) {
+          let m = s.slice(i).match(/^\d+(\.\d+)?/);
+          if (!m) throw new Error(`رقم غير صالح عند الموضع ${i}`);
+          tokens.push({ type: 'NUM', val: parseFloat(m[0]) });
+          i += m[0].length; continue;
+        }
+        if (/[a-zA-Z_]/.test(ch)) {
+          // Support dotted identifiers and function calls like numberOfUnitsInEnemyTeam(...)
+          let m = s.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_.]*/);
+          const word = m[0];
+          const lw = word.toLowerCase();
+          if (lw === 'if') { i += word.length; continue; } // strip leading `if`
+          if (lw === 'and' || lw === 'or' || lw === 'not') {
+            tokens.push({ type: 'LOGIC', val: lw });
+          } else if (lw === 'true' || lw === 'false') {
+            tokens.push({ type: 'BOOL', val: lw === 'true' });
+          } else {
+            tokens.push({ type: 'IDENT', val: word });
+          }
+          i += word.length; continue;
+        }
+        if (ch === '=') {
+          tokens.push({ type: 'OP', val: '=' });
+          i++; continue;
+        }
+        throw new Error(`رمز غير معروف: ${ch}`);
+      }
+      return tokens;
+    }
+
+    function parseLogicBoolean(tokens) {
+      let pos = 0;
+      function peek() { return tokens[pos]; }
+      function consume() { return tokens[pos++]; }
+
+      function parseOr() {
+        let left = parseAnd();
+        while (peek() && peek().type === 'LOGIC' && peek().val === 'or') {
+          consume();
+          const right = parseAnd();
+          left = { kind: 'OrBoolean', op: 'OR', left, right };
+        }
+        return left;
+      }
+
+      function parseAnd() {
+        let left = parseNot();
+        while (peek() && peek().type === 'LOGIC' && peek().val === 'and') {
+          consume();
+          const right = parseNot();
+          left = { kind: 'AndBoolean', op: 'AND', left, right };
+        }
+        return left;
+      }
+
+      function parseNot() {
+        if (peek() && peek().type === 'LOGIC' && peek().val === 'not') {
+          consume();
+          return { kind: 'NotBoolean', op: 'NOT', child: parseNot() };
+        }
+        return parseCompare();
+      }
+
+      function parseCompare() {
+        let left = parseAddSub();
+        if (peek() && peek().type === 'OP' && ['<', '>', '<=', '>=', '==', '!='].includes(peek().val)) {
+          const op = consume().val;
+          const right = parseAddSub();
+          return { kind: 'CompareNode', op, left, right };
+        }
+        return left;
+      }
+
+      function parseAddSub() {
+        let left = parseMulDiv();
+        while (peek() && peek().type === 'OP' && (peek().val === '+' || peek().val === '-')) {
+          const op = consume().val;
+          const right = parseMulDiv();
+          left = { kind: 'MathNode', op, left, right };
+        }
+        return left;
+      }
+
+      function parseMulDiv() {
+        let left = parsePrimary();
+        while (peek() && peek().type === 'OP' && (peek().val === '*' || peek().val === '/')) {
+          const op = consume().val;
+          const right = parsePrimary();
+          left = { kind: 'MathNode', op, left, right };
+        }
+        return left;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('نهاية غير متوقعة للتعبير');
+        if (tok.type === 'PUNC' && tok.val === '(') {
+          consume();
+          const inner = parseOr();
+          if (!peek() || peek().val !== ')') throw new Error('قوس مغلق ) مفقود');
+          consume();
+          return inner;
+        }
+        if (tok.type === 'NUM') { consume(); return { kind: 'LiteralNumber', value: tok.val }; }
+        if (tok.type === 'BOOL') { consume(); return { kind: 'LiteralBool', value: tok.val }; }
+        if (tok.type === 'STR') { consume(); return { kind: 'LiteralString', value: tok.val }; }
+        if (tok.type === 'IDENT') {
+          consume();
+          // Check function call syntax func(...)
+          if (peek() && peek().type === 'PUNC' && peek().val === '(') {
+            consume();
+            const args = [];
+            while (peek() && peek().val !== ')') {
+              const a = consume();
+              if (a.type === 'IDENT' && peek() && peek().val === '=') {
+                consume();
+                const rhs = consume();
+                args.push(`${a.val}=${rhs.val}`);
+              } else if (a.val !== ',') {
+                args.push(String(a.val));
+              }
+            }
+            if (!peek() || peek().val !== ')') throw new Error('قوس دالة مغلق مفقود');
+            consume();
+            return { kind: 'GameFunction', name: tok.val, args };
+          }
+          return { kind: 'VariableRef', path: tok.val };
+        }
+        throw new Error(`رمز غير متوقع: ${tok.val}`);
+      }
+
+      const root = parseOr();
+      if (pos < tokens.length) throw new Error(`رموز زائدة غير محللة عند: ${tokens[pos].val}`);
+      return root;
+    }
+
+    function evalAstNode(node) {
+      if (!node) return { val: false, label: 'Empty' };
+      const v = astState.vars;
+
+      if (node.kind === 'OrBoolean') {
+        const l = evalAstNode(node.left);
+        const r = evalAstNode(node.right);
+        const val = Boolean(l.val) || Boolean(r.val);
+        return { val, type: 'bool', title: 'OrBoolean (OR)', children: [l, r] };
+      }
+      if (node.kind === 'AndBoolean') {
+        const l = evalAstNode(node.left);
+        const r = evalAstNode(node.right);
+        const val = Boolean(l.val) && Boolean(r.val);
+        return { val, type: 'bool', title: 'AndBoolean (AND)', children: [l, r] };
+      }
+      if (node.kind === 'NotBoolean') {
+        const c = evalAstNode(node.child);
+        return { val: !Boolean(c.val), type: 'bool', title: 'NotBoolean (NOT)', children: [c] };
+      }
+      if (node.kind === 'CompareNode') {
+        const l = evalAstNode(node.left);
+        const r = evalAstNode(node.right);
+        let val = false;
+        if (node.op === '<') val = l.val < r.val;
+        else if (node.op === '>') val = l.val > r.val;
+        else if (node.op === '<=') val = l.val <= r.val;
+        else if (node.op === '>=') val = l.val >= r.val;
+        else if (node.op === '==') val = l.val === r.val;
+        else if (node.op === '!=') val = l.val !== r.val;
+        return { val, type: 'bool', title: `Compare (${node.op})`, children: [l, r] };
+      }
+      if (node.kind === 'MathNode') {
+        const l = evalAstNode(node.left);
+        const r = evalAstNode(node.right);
+        let val = 0;
+        if (node.op === '+') val = l.val + r.val;
+        else if (node.op === '-') val = l.val - r.val;
+        else if (node.op === '*') val = l.val * r.val;
+        else if (node.op === '/') val = r.val === 0 ? 0 : l.val / r.val;
+        return { val: Number(val.toFixed(2)), type: 'num', title: `Math (${node.op})`, children: [l, r] };
+      }
+      if (node.kind === 'LiteralNumber') return { val: node.value, type: 'num', title: `Number: ${node.value}`, children: [] };
+      if (node.kind === 'LiteralBool') return { val: node.value, type: 'bool', title: `Bool: ${node.value}`, children: [] };
+      if (node.kind === 'LiteralString') return { val: node.value, type: 'num', title: `'${node.value}'`, children: [] };
+      if (node.kind === 'VariableRef') {
+        const map = {
+          'self.hp': v.hp,
+          'self.maxHp': v.maxHp,
+          'self.energy': v.energy,
+          'self.isMoving': v.isMoving,
+          'memory.ammo': v.ammo,
+          'memory.level': v.level,
+          'memory.overheated': v.overheated
+        };
+        const resolved = Object.prototype.hasOwnProperty.call(map, node.path) ? map[node.path] : 0;
+        return { val: resolved, type: typeof resolved === 'boolean' ? 'bool' : 'num', title: node.path, children: [] };
+      }
+      if (node.kind === 'GameFunction') {
+        let resolved = 0;
+        if (node.name === 'numberOfUnitsInEnemyTeam') resolved = v.enemyBuilders;
+        else if (node.name.includes('readUnitMemory')) resolved = v.targetLevel;
+        return { val: resolved, type: 'num', title: `${node.name}(${node.args.join(',')})`, children: [] };
+      }
+      return { val: false, type: 'bool', title: 'Unknown', children: [] };
+    }
+
+    function countAstNodes(node) {
+      if (!node) return 0;
+      let total = 1;
+      if (node.children) {
+        for (let i = 0; i < node.children.length; i++) total += countAstNodes(node.children[i]);
+      }
+      return total;
+    }
+
+    function renderAstTreeHtml(evalNode) {
+      const cls = evalNode.type === 'bool'
+        ? (evalNode.val ? 'ast-node-box ast-node-true' : 'ast-node-box ast-node-false')
+        : 'ast-node-box ast-node-num';
+      const childrenHtml = evalNode.children && evalNode.children.length > 0
+        ? `<div class="ast-children">${evalNode.children.map(renderAstTreeHtml).join('')}</div>`
+        : '';
+      return `
+        <div>
+          <div class="${cls}">
+            <strong>${evalNode.title}</strong>
+            <span>= ${String(evalNode.val)}</span>
+          </div>
+          ${childrenHtml}
+        </div>
+      `;
+    }
+
+    function evaluateAstLive() {
+      const inp = document.getElementById('ast-expr-input');
+      if (inp) astState.expr = inp.value;
+      const parseChip = document.getElementById('ast-parse-status');
+      const treeBox = document.getElementById('ast-tree-container');
+      const resChip = document.getElementById('ast-kpi-result');
+      const nodesLbl = document.getElementById('ast-kpi-nodes');
+
+      try {
+        const tokens = tokenizeLogicBoolean(astState.expr);
+        const ast = parseLogicBoolean(tokens);
+        const evaluated = evalAstNode(ast);
+        astState.lastAst = evaluated;
+        const count = countAstNodes(evaluated);
+
+        if (parseChip) { parseChip.textContent = 'صيغة صالحة'; parseChip.className = 'status-chip chip-sage'; }
+        if (nodesLbl) nodesLbl.textContent = `عدد العقد المحللة: ${count} عقدة`;
+        if (resChip) {
+          const truthy = Boolean(evaluated.val);
+          resChip.textContent = truthy ? 'TRUE (الشرط محقق)' : 'FALSE (غير محقق)';
+          resChip.className = truthy ? 'status-chip chip-sage' : 'status-chip chip-error';
+        }
+        if (treeBox) treeBox.innerHTML = renderAstTreeHtml(evaluated);
+      } catch (err) {
+        astState.lastAst = null;
+        if (parseChip) { parseChip.textContent = `خطأ صياغة: ${err.message}`; parseChip.className = 'status-chip chip-error'; }
+        if (resChip) { resChip.textContent = 'تعذر التقييم'; resChip.className = 'status-chip chip-amber'; }
+        if (treeBox) treeBox.innerHTML = `<div class="ast-node-box ast-node-false"><strong>Syntax Error</strong><span>${err.message}</span></div>`;
+      }
+
+      updateAstVarReadouts();
+    }
+
+    function updateAstVarReadouts() {
+      const v = astState.vars;
+      const pairs = [
+        ['ast-hp-out', v.hp], ['ast-energy-out', v.energy],
+        ['ast-ammo-out', v.ammo], ['ast-level-out', v.level],
+        ['ast-builders-out', v.enemyBuilders], ['ast-targetlvl-out', v.targetLevel]
+      ];
+      pairs.forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = String(val); });
+
+      const memKpi = document.getElementById('ast-kpi-mem');
+      if (memKpi) memKpi.textContent = `ammo: ${v.ammo} | lvl: ${v.level}`;
+      const cdKpi = document.getElementById('ast-kpi-cd');
+      if (cdKpi) cdKpi.textContent = `التبريد المتبقي: ${astState.cooldownSec.toFixed(1)}s`;
+      const trKpi = document.getElementById('ast-kpi-triggers');
+      if (trKpi) trKpi.textContent = `إجمالي مرات التنفيذ: ${astState.triggerCount}`;
+
+      const mvBtn = document.getElementById('ast-moving-btn');
+      if (mvBtn) {
+        mvBtn.textContent = `self.isMoving: ${v.isMoving}`;
+        mvBtn.classList.toggle('btn-active', v.isMoving);
+      }
+      const ohBtn = document.getElementById('ast-overheat-btn');
+      if (ohBtn) {
+        ohBtn.textContent = `memory.overheated: ${v.overheated}`;
+        ohBtn.classList.toggle('btn-active', v.overheated);
+      }
+    }
+
+    function executeAstTick() {
+      evaluateAstLive();
+      const actEl = document.getElementById('ast-kpi-action');
+      if (!astState.lastAst) return;
+      if (astState.cooldownSec > 0) {
+        if (actEl) actEl.textContent = 'محجوب بالتبريد';
+        astState.logs.unshift({ msg: `فشل التنفيذ: مؤقت التبريد لا يزال ${astState.cooldownSec.toFixed(1)}s`, ok: false });
+      } else if (Boolean(astState.lastAst.val)) {
+        astState.triggerCount += 1;
+        astState.cooldownSec = 3.0;
+        // Apply realistic side effects like [action_reload] / [action_gain_xp]
+        if (astState.vars.ammo < 1 && astState.vars.energy >= 10) {
+          astState.vars.ammo = 5;
+          astState.vars.energy -= 10;
+          const s1 = document.getElementById('ast-ammo-slider'); const n1 = document.getElementById('ast-ammo-num');
+          if (s1) s1.value = 5; if (n1) n1.value = 5;
+          const s2 = document.getElementById('ast-energy-slider'); const n2 = document.getElementById('ast-energy-num');
+          if (s2) s2.value = astState.vars.energy; if (n2) n2.value = astState.vars.energy;
+          astState.logs.unshift({ msg: 'autoTrigger أطلق setUnitMemory(ammo=5) وخصم 10 طاقة', ok: true });
+        } else {
+          astState.logs.unshift({ msg: 'autoTrigger أطلق addWaypoint / alsoTriggerAction وبدأ تبريد 3.0s', ok: true });
+        }
+        if (actEl) actEl.textContent = 'تم التنفيذ (# ' + astState.triggerCount + ')';
+        evaluateAstLive();
+      } else {
+        if (actEl) actEl.textContent = 'الشرط FALSE (لم يُطلق)';
+        astState.logs.unshift({ msg: 'الشرط لم يتحقق في الخطوة 13', ok: false });
+      }
+      if (astState.logs.length > 10) astState.logs.pop();
+      renderAstLogs();
+    }
+
+    function renderAstLogs() {
+      const box = document.getElementById('ast-event-log');
+      if (!box) return;
+      box.innerHTML = astState.logs.map(l => `
+        <div class="log-entry">
+          <span>${l.msg}</span>
+          <span class="status-chip ${l.ok ? 'chip-sage' : 'chip-amber'}">${l.ok ? 'FIRED' : 'SKIP'}</span>
+        </div>
+      `).join('');
+    }
+
+    function syncAstVarSlider(k, val) {
+      astState.vars[k] = parseInt(val, 10) || 0;
+      const idMap = { hp: 'ast-hp-num', energy: 'ast-energy-num', ammo: 'ast-ammo-num', level: 'ast-level-num', enemyBuilders: 'ast-builders-num', targetLevel: 'ast-targetlvl-num' };
+      const el = document.getElementById(idMap[k]); if (el) el.value = astState.vars[k];
+      evaluateAstLive(); scheduleStateSave();
+    }
+    function syncAstVarNum(k, val) {
+      const bounds = { hp: [0, 1000], energy: [0, 100], ammo: [0, 10], level: [1, 5], enemyBuilders: [0, 8], targetLevel: [0, 5] };
+      const [mn, mx] = bounds[k];
+      const c = Math.max(mn, Math.min(mx, parseInt(val, 10) || 0));
+      astState.vars[k] = c;
+      const idMap = { hp: 'ast-hp-slider', energy: 'ast-energy-slider', ammo: 'ast-ammo-slider', level: 'ast-level-slider', enemyBuilders: 'ast-builders-slider', targetLevel: 'ast-targetlvl-slider' };
+      const el = document.getElementById(idMap[k]); if (el) el.value = c;
+      evaluateAstLive(); scheduleStateSave();
+    }
+    function toggleAstBool(k) {
+      astState.vars[k] = !astState.vars[k];
+      evaluateAstLive(); scheduleStateSave();
+    }
+    function advanceAstCooldown() {
+      astState.cooldownSec = Math.max(0, astState.cooldownSec - 1.0);
+      updateAstVarReadouts();
+    }
+
+    function resetAstLab() {
+      astState.expr = 'if self.hp < self.maxHp * 0.35 and not self.isMoving or (memory.ammo < 1 and self.energy >= 10)';
+      astState.vars = { hp: 300, maxHp: 1000, energy: 25, ammo: 0, level: 2, enemyBuilders: 2, targetLevel: 1, isMoving: false, overheated: false };
+      astState.cooldownSec = 0;
+      astState.triggerCount = 0;
+      astState.logs = [{ msg: 'تمت إعادة ضبط ذاكرة الوحدة و AST.', ok: true }];
+      const setMap = [
+        ['ast-expr-input', astState.expr],
+        ['ast-hp-slider', 300], ['ast-hp-num', 300],
+        ['ast-energy-slider', 25], ['ast-energy-num', 25],
+        ['ast-ammo-slider', 0], ['ast-ammo-num', 0],
+        ['ast-level-slider', 2], ['ast-level-num', 2],
+        ['ast-builders-slider', 2], ['ast-builders-num', 2],
+        ['ast-targetlvl-slider', 1], ['ast-targetlvl-num', 1]
+      ];
+      setMap.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+      const actEl = document.getElementById('ast-kpi-action'); if (actEl) actEl.textContent = 'جاهز للتشغيل';
+      evaluateAstLive();
+      renderAstLogs();
+    }
+
+    /* ======================================================================
+       MODULE 4: BIDIRECTIONAL A* & SPATIAL GRID SIMULATOR
+       ====================================================================== */
+    const PF_COLS = 28;
+    const PF_ROWS = 18;
+
+    function buildEmptyGrid() {
+      const g = [];
+      for (let y = 0; y < PF_ROWS; y++) {
+        const row = [];
+        for (let x = 0; x < PF_COLS; x++) row.push(0);
+        g.push(row);
+      }
+      return g;
+    }
+
+    const pfState = {
+      preset: 'chokepoint',
+      algo: 'bidirectional',
+      brush: 'wall',
+      workers: 4,
+      unitsCount: 400,
+      cellSize: 4,
+      grid: buildEmptyGrid(),
+      start: { x: 2, y: 8 },
+      goal: { x: 25, y: 9 },
+      exploredFwd: new Set(),
+      exploredBwd: new Set(),
+      meetingKey: null,
+      path: [],
+      stdExploredCount: 0,
+      biExploredCount: 0,
+      animTimer: null,
+      painting: false,
+      paintValue: 1
+    };
+
+    function pfKey(x, y) { return `${x},${y}`; }
+
+    function loadPathPreset(name) {
+      pfState.preset = name;
+      const g = buildEmptyGrid();
+      pfState.start = { x: 2, y: 8 };
+      pfState.goal = { x: 25, y: 9 };
+
+      if (name === 'chokepoint') {
+        for (let y = 0; y < PF_ROWS; y++) {
+          if (y !== 4 && y !== 13) g[y][13] = 1;
+        }
+        for (let y = 4; y <= 13; y++) g[y][19] = 1;
+        g[9][19] = 0;
+      } else if (name === 'maze') {
+        for (let x = 5; x <= 22; x += 4) {
+          for (let y = 0; y < PF_ROWS; y++) {
+            if ((x % 8 === 5 && y < 14) || (x % 8 === 1 && y > 3)) g[y][x] = 1;
+          }
+        }
+      } else if (name === 'islands') {
+        const blocks = [[7, 3, 4, 5], [14, 7, 5, 6], [8, 12, 5, 4], [20, 2, 3, 6]];
+        blocks.forEach(([bx, by, bw, bh]) => {
+          for (let y = by; y < by + bh && y < PF_ROWS; y++) {
+            for (let x = bx; x < bx + bw && x < PF_COLS; x++) g[y][x] = 1;
+          }
+        });
+      } else if (name === 'blocked') {
+        for (let y = 0; y < PF_ROWS; y++) g[y][14] = 1;
+      }
+      pfState.grid = g;
+      runPathSearch(false);
+      scheduleStateSave();
+    }
+
+    function heuristic(ax, ay, bx, by) {
+      return Math.abs(ax - bx) + Math.abs(ay - by);
+    }
+
+    function neighbors4(x, y) {
+      const out = [];
+      if (!pfState.grid || pfState.grid.length < PF_ROWS) pfState.grid = buildEmptyGrid();
+      const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+      for (let i = 0; i < 4; i++) {
+        const nx = x + dirs[i][0], ny = y + dirs[i][1];
+        if (nx >= 0 && nx < PF_COLS && ny >= 0 && ny < PF_ROWS && pfState.grid[ny] && pfState.grid[ny][nx] === 0) {
+          out.push({ x: nx, y: ny });
+        }
+      }
+      return out;
+    }
+
+    function reconstructPath(parentMap, endKey) {
+      const res = [];
+      let cur = endKey;
+      while (cur) {
+        const [x, y] = cur.split(',').map(Number);
+        res.unshift({ x, y });
+        cur = parentMap.get(cur);
+      }
+      return res;
+    }
+
+    function solveUnidirectionalAStar() {
+      const sKey = pfKey(pfState.start.x, pfState.start.y);
+      const gKey = pfKey(pfState.goal.x, pfState.goal.y);
+      const open = [{ x: pfState.start.x, y: pfState.start.y, f: heuristic(pfState.start.x, pfState.start.y, pfState.goal.x, pfState.goal.y) }];
+      const gScore = new Map([[sKey, 0]]);
+      const parent = new Map();
+      const closed = new Set();
+      const order = [];
+
+      while (open.length > 0) {
+        open.sort((a, b) => a.f - b.f);
+        const cur = open.shift();
+        const ck = pfKey(cur.x, cur.y);
+        if (closed.has(ck)) continue;
+        closed.add(ck);
+        order.push({ side: 'fwd', key: ck });
+        if (ck === gKey) {
+          return { path: reconstructPath(parent, gKey), explored: closed, order };
+        }
+        const nb = neighbors4(cur.x, cur.y);
+        for (let i = 0; i < nb.length; i++) {
+          const n = nb[i], nk = pfKey(n.x, n.y);
+          if (closed.has(nk)) continue;
+          const tg = gScore.get(ck) + 1;
+          if (!gScore.has(nk) || tg < gScore.get(nk)) {
+            gScore.set(nk, tg);
+            parent.set(nk, ck);
+            open.push({ x: n.x, y: n.y, f: tg + heuristic(n.x, n.y, pfState.goal.x, pfState.goal.y) });
+          }
+        }
+      }
+      return { path: [], explored: closed, order };
+    }
+
+    function solveBidirectionalAStar() {
+      const sKey = pfKey(pfState.start.x, pfState.start.y);
+      const gKey = pfKey(pfState.goal.x, pfState.goal.y);
+      const openF = [{ x: pfState.start.x, y: pfState.start.y, f: heuristic(pfState.start.x, pfState.start.y, pfState.goal.x, pfState.goal.y) }];
+      const openB = [{ x: pfState.goal.x, y: pfState.goal.y, f: heuristic(pfState.goal.x, pfState.goal.y, pfState.start.x, pfState.start.y) }];
+      const gF = new Map([[sKey, 0]]);
+      const gB = new Map([[gKey, 0]]);
+      const pF = new Map();
+      const pB = new Map();
+      const closedF = new Set();
+      const closedB = new Set();
+      const order = [];
+
+      let bestCost = Infinity;
+      let meet = null;
+
+      while (openF.length > 0 && openB.length > 0) {
+        // Expand Forward
+        openF.sort((a, b) => a.f - b.f);
+        const cf = openF.shift();
+        const cfk = pfKey(cf.x, cf.y);
+        if (!closedF.has(cfk)) {
+          closedF.add(cfk);
+          order.push({ side: 'fwd', key: cfk });
+          if (closedB.has(cfk)) {
+            const total = gF.get(cfk) + gB.get(cfk);
+            if (total < bestCost) { bestCost = total; meet = cfk; }
+            break;
+          }
+          const nb = neighbors4(cf.x, cf.y);
+          for (let i = 0; i < nb.length; i++) {
+            const n = nb[i], nk = pfKey(n.x, n.y);
+            if (closedF.has(nk)) continue;
+            const tg = gF.get(cfk) + 1;
+            if (!gF.has(nk) || tg < gF.get(nk)) {
+              gF.set(nk, tg);
+              pF.set(nk, cfk);
+              openF.push({ x: n.x, y: n.y, f: tg + heuristic(n.x, n.y, pfState.goal.x, pfState.goal.y) });
+              if (gB.has(nk) && tg + gB.get(nk) < bestCost) {
+                bestCost = tg + gB.get(nk);
+                meet = nk;
+              }
+            }
+          }
+        }
+
+        // Expand Backward
+        openB.sort((a, b) => a.f - b.f);
+        const cb = openB.shift();
+        const cbk = pfKey(cb.x, cb.y);
+        if (!closedB.has(cbk)) {
+          closedB.add(cbk);
+          order.push({ side: 'bwd', key: cbk });
+          if (closedF.has(cbk)) {
+            const total = gF.get(cbk) + gB.get(cbk);
+            if (total < bestCost) { bestCost = total; meet = cbk; }
+            break;
+          }
+          const nb = neighbors4(cb.x, cb.y);
+          for (let i = 0; i < nb.length; i++) {
+            const n = nb[i], nk = pfKey(n.x, n.y);
+            if (closedB.has(nk)) continue;
+            const tg = gB.get(cbk) + 1;
+            if (!gB.has(nk) || tg < gB.get(nk)) {
+              gB.set(nk, tg);
+              pB.set(nk, cbk);
+              openB.push({ x: n.x, y: n.y, f: tg + heuristic(n.x, n.y, pfState.start.x, pfState.start.y) });
+              if (gF.has(nk) && tg + gF.get(nk) < bestCost) {
+                bestCost = tg + gF.get(nk);
+                meet = nk;
+              }
+            }
+          }
+        }
+
+        if (meet && openF.length > 0 && openB.length > 0 && (openF[0].f + openB[0].f >= bestCost)) {
+          break;
+        }
+      }
+
+      let path = [];
+      if (meet) {
+        const left = reconstructPath(pF, meet);
+        const right = reconstructPath(pB, meet).reverse().slice(1);
+        path = left.concat(right);
+      }
+      return { path, closedF, closedB, meet, order };
+    }
+
+    function runPathSearch(animated) {
+      if (pfState.animTimer) { clearInterval(pfState.animTimer); pfState.animTimer = null; }
+      const algoSel = document.getElementById('pf-algo-select');
+      if (algoSel) pfState.algo = algoSel.value;
+
+      const std = solveUnidirectionalAStar();
+      const bi = solveBidirectionalAStar();
+
+      pfState.stdExploredCount = std.explored.size;
+      pfState.biExploredCount = bi.closedF.size + bi.closedB.size;
+
+      const active = pfState.algo === 'bidirectional' ? bi : std;
+      pfState.meetingKey = pfState.algo === 'bidirectional' ? bi.meet : null;
+
+      if (!animated) {
+        pfState.exploredFwd = pfState.algo === 'bidirectional' ? bi.closedF : std.explored;
+        pfState.exploredBwd = pfState.algo === 'bidirectional' ? bi.closedB : new Set();
+        pfState.path = active.path;
+        updatePathReadouts();
+        drawPathCanvas();
+        return;
+      }
+
+      pfState.exploredFwd = new Set();
+      pfState.exploredBwd = new Set();
+      pfState.path = [];
+      let stepIdx = 0;
+      const stepsPerTick = Math.max(2, pfState.workers * 2);
+      pfState.animTimer = setInterval(() => {
+        for (let i = 0; i < stepsPerTick && stepIdx < active.order.length; i++) {
+          const item = active.order[stepIdx++];
+          if (item.side === 'fwd') pfState.exploredFwd.add(item.key);
+          else pfState.exploredBwd.add(item.key);
+        }
+        drawPathCanvas();
+        if (stepIdx >= active.order.length) {
+          clearInterval(pfState.animTimer);
+          pfState.animTimer = null;
+          pfState.path = active.path;
+          updatePathReadouts();
+          drawPathCanvas();
+        }
+      }, 28);
+    }
+
+    function updatePathReadouts() {
+      const bi = pfState.biExploredCount;
+      const std = pfState.stdExploredCount;
+      const elExp = document.getElementById('pf-kpi-explored');
+      if (elExp) elExp.textContent = `${bi} vs ${std}`;
+      const saving = std > 0 ? Math.round(((std - bi) / std) * 100) : 0;
+      const elSav = document.getElementById('pf-kpi-saving');
+      if (elSav) elSav.textContent = `وفر Bidirectional A*: ${saving}% عقد أقل`;
+
+      const elLen = document.getElementById('pf-kpi-length');
+      if (elLen) elLen.textContent = pfState.path.length > 0 ? `${pfState.path.length - 1} خطوة` : 'لا يوجد مسار';
+
+      // Estimate Pathfinding Barrier frames based on units & workers
+      const batchRequests = Math.ceil(pfState.unitsCount * 0.25);
+      const nodesWork = batchRequests * (pfState.algo === 'bidirectional' ? bi : std);
+      const capacityPerFrame = pfState.workers * 650;
+      const barrierFrames = Math.max(0, Math.ceil(nodesWork / capacityPerFrame) - 1);
+      const elBar = document.getElementById('pf-kpi-barrier');
+      if (elBar) elBar.textContent = `تأخر البوابة: ${barrierFrames} إطارات (${(barrierFrames * 16.67).toFixed(0)}ms)`;
+
+      // SpatialGrid vs O(N^2) comparison
+      const totalCells = Math.ceil(PF_COLS / pfState.cellSize) * Math.ceil(PF_ROWS / pfState.cellSize);
+      const avgPerCell = Math.max(1, pfState.unitsCount / totalCells);
+      const spatialOps = Math.round(pfState.unitsCount * (1 + avgPerCell * 4));
+      const bruteOps = Math.round((pfState.unitsCount * (pfState.unitsCount - 1)) / 2);
+      const speedup = (bruteOps / Math.max(1, spatialOps)).toFixed(1);
+
+      const elSp = document.getElementById('pf-kpi-spatial');
+      if (elSp) elSp.textContent = `${spatialOps.toLocaleString('en-US')} عملية/تكة`;
+      const elSpd = document.getElementById('pf-kpi-speedup');
+      if (elSpd) elSpd.textContent = `تقليص عن O(N²) = ${speedup}x`;
+
+      const telBox = document.getElementById('pf-telemetry-box');
+      if (telBox) {
+        telBox.innerHTML = `
+          <div class="log-entry"><span>عمليات Brute-Force بدون فهرس O(N²)</span><span class="mono-num">${bruteOps.toLocaleString('en-US')}</span></div>
+          <div class="log-entry"><span>عمليات SpatialGrid.a() (${totalCells} خلية)</span><span class="mono-num">${spatialOps.toLocaleString('en-US')}</span></div>
+          <div class="log-entry"><span>حجم مصفوفة بايت GC-Free لعمال البحث</span><span class="mono-num">${PF_COLS * PF_ROWS * pfState.workers} bytes</span></div>
+          <div class="log-entry"><span>أمر جماعي لـ ${batchRequests} وحدة (PathSolverRunner)</span><span class="status-chip ${barrierFrames > 2 ? 'chip-amber' : 'chip-sage'}">${barrierFrames} frames wait</span></div>
+        `;
+      }
+
+      const st = document.getElementById('pf-status-text');
+      if (st) {
+        st.textContent = pfState.path.length > 0
+          ? `انقر أو اسحب على الشبكة لتعديل العوائق. مصفوفة SpatialGrid تعرض حدود خلايا ${pfState.cellSize}×${pfState.cellSize} بلاطات.`
+          : 'المسار مسدود بالكامل — لم تجد الخوارزمية طريقاً بين S و G.';
+      }
+    }
+
+    function drawPathCanvas() {
+      const canvas = document.getElementById('pf-canvas');
+      if (!canvas) return;
+      if (!pfState.grid || pfState.grid.length < PF_ROWS) pfState.grid = buildEmptyGrid();
+      const w = canvas.clientWidth || 620;
+      const h = canvas.clientHeight || 360;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cw = w / PF_COLS;
+      const ch = h / PF_ROWS;
+
+      for (let y = 0; y < PF_ROWS; y++) {
+        for (let x = 0; x < PF_COLS; x++) {
+          const k = pfKey(x, y);
+          const rx = x * cw, ry = y * ch;
+          if (pfState.grid[y][x] === 1) {
+            ctx.fillStyle = THEME.surfaceHigh;
+            ctx.fillRect(rx + 1, ry + 1, cw - 2, ch - 2);
+          } else if (pfState.exploredFwd.has(k) && pfState.exploredBwd.has(k)) {
+            ctx.fillStyle = THEME.tertiary;
+            ctx.fillRect(rx + 1, ry + 1, cw - 2, ch - 2);
+          } else if (pfState.exploredFwd.has(k)) {
+            ctx.fillStyle = 'rgba(99, 199, 214, 0.28)';
+            ctx.fillRect(rx + 1, ry + 1, cw - 2, ch - 2);
+          } else if (pfState.exploredBwd.has(k)) {
+            ctx.fillStyle = 'rgba(232, 185, 84, 0.28)';
+            ctx.fillRect(rx + 1, ry + 1, cw - 2, ch - 2);
+          }
+          ctx.strokeStyle = THEME.outlineVar;
+          ctx.lineWidth = 0.6;
+          ctx.strokeRect(rx, ry, cw, ch);
+        }
+      }
+
+      // SpatialGrid cell overlay
+      ctx.strokeStyle = 'rgba(148, 168, 176, 0.35)';
+      ctx.lineWidth = 1.4;
+      for (let gx = 0; gx <= PF_COLS; gx += pfState.cellSize) {
+        ctx.beginPath(); ctx.moveTo(gx * cw, 0); ctx.lineTo(gx * cw, h); ctx.stroke();
+      }
+      for (let gy = 0; gy <= PF_ROWS; gy += pfState.cellSize) {
+        ctx.beginPath(); ctx.moveTo(0, gy * ch); ctx.lineTo(w, gy * ch); ctx.stroke();
+      }
+
+      // Path line
+      if (pfState.path.length > 1) {
+        ctx.strokeStyle = THEME.tertiary;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let i = 0; i < pfState.path.length; i++) {
+          const px = (pfState.path[i].x + 0.5) * cw;
+          const py = (pfState.path[i].y + 0.5) * ch;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Meeting node
+      if (pfState.meetingKey) {
+        const [mx, my] = pfState.meetingKey.split(',').map(Number);
+        ctx.fillStyle = THEME.tertiary;
+        ctx.beginPath();
+        ctx.arc((mx + 0.5) * cw, (my + 0.5) * ch, Math.min(cw, ch) * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Start & Goal markers
+      drawMarker(ctx, pfState.start.x, pfState.start.y, cw, ch, THEME.primary, 'S');
+      drawMarker(ctx, pfState.goal.x, pfState.goal.y, cw, ch, THEME.amber, 'G');
+    }
+
+    function drawMarker(ctx, gx, gy, cw, ch, color, label) {
+      const cx = (gx + 0.5) * cw, cy = (gy + 0.5) * ch;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(cw, ch) * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = THEME.bg;
+      ctx.font = 'bold 12px "Geist Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy + 1);
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    function setPathBrush(b) {
+      pfState.brush = b;
+      ['wall', 'start', 'goal'].forEach(k => {
+        const el = document.getElementById(`pf-brush-${k}`);
+        if (el) el.classList.toggle('btn-active', k === b);
+      });
+    }
+
+    function syncPfWorkersSlider(v) {
+      pfState.workers = parseInt(v, 10) || 4;
+      const el = document.getElementById('pf-workers-num'); if (el) el.value = pfState.workers;
+      const out = document.getElementById('pf-workers-out'); if (out) out.textContent = `${pfState.workers} threads`;
+      updatePathReadouts(); scheduleStateSave();
+    }
+    function syncPfWorkersNum(v) {
+      const c = Math.max(1, Math.min(8, parseInt(v, 10) || 4));
+      pfState.workers = c;
+      const el = document.getElementById('pf-workers-slider'); if (el) el.value = c;
+      const out = document.getElementById('pf-workers-out'); if (out) out.textContent = `${c} threads`;
+      updatePathReadouts(); scheduleStateSave();
+    }
+    function syncPfUnitsSlider(v) {
+      pfState.unitsCount = parseInt(v, 10) || 400;
+      const el = document.getElementById('pf-units-num'); if (el) el.value = pfState.unitsCount;
+      const out = document.getElementById('pf-units-out'); if (out) out.textContent = `${pfState.unitsCount} وحدة`;
+      updatePathReadouts(); scheduleStateSave();
+    }
+    function syncPfUnitsNum(v) {
+      const c = Math.max(50, Math.min(3000, parseInt(v, 10) || 400));
+      pfState.unitsCount = c;
+      const el = document.getElementById('pf-units-slider'); if (el) el.value = c;
+      const out = document.getElementById('pf-units-out'); if (out) out.textContent = `${c} وحدة`;
+      updatePathReadouts(); scheduleStateSave();
+    }
+    function syncPfCellSlider(v) {
+      pfState.cellSize = parseInt(v, 10) || 4;
+      const el = document.getElementById('pf-cell-num'); if (el) el.value = pfState.cellSize;
+      const out = document.getElementById('pf-cell-out'); if (out) out.textContent = `${pfState.cellSize}×${pfState.cellSize} بلاطات`;
+      updatePathReadouts(); drawPathCanvas(); scheduleStateSave();
+    }
+    function syncPfCellNum(v) {
+      const c = Math.max(2, Math.min(9, parseInt(v, 10) || 4));
+      pfState.cellSize = c;
+      const el = document.getElementById('pf-cell-slider'); if (el) el.value = c;
+      const out = document.getElementById('pf-cell-out'); if (out) out.textContent = `${c}×${c} بلاطات`;
+      updatePathReadouts(); drawPathCanvas(); scheduleStateSave();
+    }
+
+    function resetPathLab() {
+      pfState.algo = 'bidirectional';
+      pfState.workers = 4;
+      pfState.unitsCount = 400;
+      pfState.cellSize = 4;
+      setPathBrush('wall');
+      const setMap = [
+        ['pf-preset-select', 'chokepoint'], ['pf-algo-select', 'bidirectional'],
+        ['pf-workers-slider', 4], ['pf-workers-num', 4],
+        ['pf-units-slider', 400], ['pf-units-num', 400],
+        ['pf-cell-slider', 4], ['pf-cell-num', 4]
+      ];
+      setMap.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+      const o1 = document.getElementById('pf-workers-out'); if (o1) o1.textContent = '4 threads';
+      const o2 = document.getElementById('pf-units-out'); if (o2) o2.textContent = '400 وحدة';
+      const o3 = document.getElementById('pf-cell-out'); if (o3) o3.textContent = '4×4 بلاطات';
+      loadPathPreset('chokepoint');
+    }
+
+    function initPathCanvasEvents() {
+      const c = document.getElementById('pf-canvas');
+      if (!c) return;
+      function cellFromPointer(e) {
+        const rect = c.getBoundingClientRect();
+        const x = Math.max(0, Math.min(PF_COLS - 1, Math.floor(((e.clientX - rect.left) / rect.width) * PF_COLS)));
+        const y = Math.max(0, Math.min(PF_ROWS - 1, Math.floor(((e.clientY - rect.top) / rect.height) * PF_ROWS)));
+        return { x, y };
+      }
+      function applyTool(cell, isStartDrag) {
+        if (!pfState.grid || !pfState.grid[cell.y]) return;
+        if (pfState.brush === 'start') {
+          if (pfState.grid[cell.y][cell.x] === 0) pfState.start = cell;
+        } else if (pfState.brush === 'goal') {
+          if (pfState.grid[cell.y][cell.x] === 0) pfState.goal = cell;
+        } else {
+          if ((cell.x === pfState.start.x && cell.y === pfState.start.y) || (cell.x === pfState.goal.x && cell.y === pfState.goal.y)) return;
+          if (isStartDrag) pfState.paintValue = pfState.grid[cell.y][cell.x] === 1 ? 0 : 1;
+          pfState.grid[cell.y][cell.x] = pfState.paintValue;
+        }
+        runPathSearch(false);
+      }
+      c.addEventListener('pointerdown', (e) => {
+        pfState.painting = true;
+        applyTool(cellFromPointer(e), true);
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!pfState.painting) return;
+        applyTool(cellFromPointer(e), false);
+      });
+      window.addEventListener('pointerup', () => { pfState.painting = false; });
+    }
+
+    /* ======================================================================
+       MODULE 5: EVIDENCE MATRIX
+       ====================================================================== */
+    const MATRIX_ROWS = [
+      { item: 'Java 8 + Modular Monolith + GameEngine/GlobalState', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'تتمحور النواة حول GameEngine السياقي وتراث كائني (GameObject → UnitInstance → OrderableUnit) مع Desktop Android Shim.', impact: 'الاعتماد على سياق مركزي واضح للأنظمة يقلل تعقيد التوزيع مع إبقاء الوحدات مفصولة في حزم.' },
+      { item: 'Desktop: Slick2D + LWJGL 2 + libRocket (JNI)', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'جرد مكتبات game-lib.jar يؤكد Slick2D/LWJGL 2 للرسم وOpenAL للصوت وlibRocket للقوائم المكتبية.', impact: 'افصل واجهات القوائم (Shell) عن طبقة عرض المعركة المشتركة.' },
+      { item: 'Lockstep حتمي (T+Q ≈ 8) + Checksum كل 300 تكة', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'إرسال الأوامر فقط عبر 30 نوع حزمة، وقفل التقدم عند nextBlockingFrame، والتحقق بـ ChecksumCalculator.', impact: 'لا تنقل مواضع آلاف الوحدات؛ أثبت الحتمية محلياً أولاً قبل الشبكة.' },
+      { item: 'Bidirectional A* + PathSolverRunner (GC-Free)', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'التقرير الهندسي يحدد PathFinder(k.l) بالبحث ثنائي الاتجاه مع مصفوفات byte محجوزة مسبقاً.', impact: 'تقليص عدد العقد المستكشفة وتفادي ضغط جامع القمامة (GC) أثناء المعارك الكبيرة.' },
+      { item: 'LogicBoolean AST (120+ صنف / 70+ دالة) و @memory', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'تحويل تعابير INI إلى عقد AST مرة واحدة عند التحميل وتنفيذها على VariableScope وقت التشغيل.', impact: 'لا تعيد تحليل السلاسل النصية في كل تكة؛ افصل وقت التحميل عن وقت التشغيل.' },
+      { item: 'نظام صبغ الفرق GLSL (#version 130 / GLES20)', status: 'confirmed', label: 'مؤكد بالفحص', evidence: 'مظللات pureGreenTeamColor و hueShiftTeamColor و post_displacement مع Texture Atlases.', impact: 'استخدم مظللات GPU أو مرشحات خامات بدلاً من نسخ أصول مكررة لكل فريق.' },
+      { item: 'ذكاء اصطناعي قائم على القواعد والأولويات (Rule/Priority AI)', status: 'analysis', label: 'تحليل مرجّح', evidence: 'أصناف AIPlayer و CombatMain ومفاتيح [ai] في INI مثل buildPriority و useAsBuilder.', impact: 'تصميم الذكاء الاصطناعي كدورات أولويات واضحة يسهل ربطه بتعريفات المودات.' },
+      { item: 'استخدام محرك libGDX في اللعبة الأصلية', status: 'rejected', label: 'مرفوض / غير مثبت', evidence: 'ادعاء من ملاحظة أولية قديمة؛ نُفي بفحص البايتكود والاعتماديات (Slick2D + Android Shim).', impact: 'لا تبنِ المرجعية التقنية على الملاحظات الأولية دون التحقق من الاعتماديات.' },
+      { item: 'Flow Field Pathfinding أو ECS خالص أو محرك فيزياء Rigid-Body', status: 'rejected', label: 'مرفوض / غير مثبت', evidence: 'احتمالات ذُكرت في مخططات تمهيدية ولم يثبتها التقرير الجنائي على النواة الأصلية.', impact: 'قد تصلح كخيارات لمشروع جديد، لكنها ليست آليات Rusted Warfare v1.15.' }
+    ];
+
+    function filterMatrix(kind, btn) {
+      document.querySelectorAll('#lab-matrix .btn-row .btn').forEach(b => b.classList.remove('btn-active'));
+      if (btn) btn.classList.add('btn-active');
+      const tbody = document.getElementById('matrix-tbody');
+      if (!tbody) return;
+      const filtered = kind === 'all' ? MATRIX_ROWS : MATRIX_ROWS.filter(r => r.status === kind);
+      tbody.innerHTML = filtered.map(r => {
+        const chipCls = r.status === 'confirmed' ? 'chip-sage' : (r.status === 'analysis' ? 'chip-amber' : 'chip-error');
+        return `
+          <tr>
+            <td><strong>${r.item}</strong></td>
+            <td><span class="status-chip ${chipCls}">${r.label}</span></td>
+            <td>${r.evidence}</td>
+            <td>${r.impact}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ======================================================================
+       MAIN SINGLE RAF LOOP & INITIALIZATION
+       ====================================================================== */
+    let mainRafId = null;
+    let lastFrameTime = performance.now();
+
+    function masterLoop(now) {
+      const rawDtMs = Math.min(50, Math.max(1, now - lastFrameTime));
+      lastFrameTime = now;
+
+      // 1. Lockstep Simulation Loop
+      if (lsState.running) {
+        lsState.accumulatorMs += rawDtMs * lsState.speedMult;
+        let safety = 0;
+        while (lsState.accumulatorMs >= lsState.dt && safety < 8) {
+          lsState.accumulatorMs -= lsState.dt;
+          if (!advanceOneLockstepTick(false)) {
+            lsState.accumulatorMs = 0;
+            break;
+          }
+          safety++;
+        }
+        renderLockstepUI();
+      }
+
+      // 2. Animation Double Buffer Loop
+      stepAndRenderAnim(rawDtMs / 1000);
+
+      mainRafId = requestAnimationFrame(masterLoop);
+    }
+
+    async function restoreFromSavedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+
+        if (saved.ls) {
+          lsState.dt = saved.ls.dt || 16.67;
+          lsState.q = saved.ls.q || 8;
+          lsState.latencyMs = saved.ls.latencyMs ?? 40;
+          lsState.speedMult = saved.ls.speedMult || 1;
+          lsState.nextBlockingFrame = lsState.peerA.tick + lsState.q;
+          const mapSet = [
+            ['ls-dt-slider', lsState.dt], ['ls-dt-num', lsState.dt],
+            ['ls-q-slider', lsState.q], ['ls-q-num', lsState.q],
+            ['ls-lat-slider', lsState.latencyMs], ['ls-lat-num', lsState.latencyMs],
+            ['ls-speed-select', String(lsState.speedMult)]
+          ];
+          mapSet.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+        }
+
+        if (saved.anim) {
+          Object.assign(animState, saved.anim);
+          const mapSet = [
+            ['anim-easing-select', animState.easing],
+            ['anim-shader-select', animState.shader],
+            ['anim-dur-slider', animState.duration], ['anim-dur-num', animState.duration],
+            ['anim-tickrate-slider', animState.tickRate], ['anim-tickrate-num', animState.tickRate],
+            ['anim-k1-x', animState.kf1X], ['anim-k1-rot', animState.kf1Rot], ['anim-k1-scale', animState.kf1Scale]
+          ];
+          mapSet.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+          document.querySelectorAll('.swatch-btn').forEach(b => {
+            b.classList.toggle('is-selected', b.dataset.team === animState.teamColor);
+          });
+        }
+
+        if (saved.ast) {
+          astState.expr = saved.ast.expr || astState.expr;
+          astState.vars.hp = saved.ast.hp ?? 300;
+          astState.vars.energy = saved.ast.energy ?? 25;
+          astState.vars.ammo = saved.ast.ammo ?? 0;
+          astState.vars.level = saved.ast.level ?? 2;
+          astState.vars.enemyBuilders = saved.ast.enemyBuilders ?? 2;
+          astState.vars.targetLevel = saved.ast.targetLevel ?? 1;
+          astState.vars.isMoving = Boolean(saved.ast.isMoving);
+          astState.vars.overheated = Boolean(saved.ast.overheated);
+          const mapSet = [
+            ['ast-expr-input', astState.expr],
+            ['ast-hp-slider', astState.vars.hp], ['ast-hp-num', astState.vars.hp],
+            ['ast-energy-slider', astState.vars.energy], ['ast-energy-num', astState.vars.energy],
+            ['ast-ammo-slider', astState.vars.ammo], ['ast-ammo-num', astState.vars.ammo],
+            ['ast-level-slider', astState.vars.level], ['ast-level-num', astState.vars.level],
+            ['ast-builders-slider', astState.vars.enemyBuilders], ['ast-builders-num', astState.vars.enemyBuilders],
+            ['ast-targetlvl-slider', astState.vars.targetLevel], ['ast-targetlvl-num', astState.vars.targetLevel]
+          ];
+          mapSet.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+        }
+
+        if (saved.pf) {
+          pfState.preset = saved.pf.preset || 'chokepoint';
+          pfState.algo = saved.pf.algo || 'bidirectional';
+          pfState.workers = saved.pf.workers || 4;
+          pfState.unitsCount = saved.pf.unitsCount || 400;
+          pfState.cellSize = saved.pf.cellSize || 4;
+          const mapSet = [
+            ['pf-preset-select', pfState.preset], ['pf-algo-select', pfState.algo],
+            ['pf-workers-slider', pfState.workers], ['pf-workers-num', pfState.workers],
+            ['pf-units-slider', pfState.unitsCount], ['pf-units-num', pfState.unitsCount],
+            ['pf-cell-slider', pfState.cellSize], ['pf-cell-num', pfState.cellSize]
+          ];
+          mapSet.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+        }
+      } catch (e) {
+        // Ignore corrupted state cleanly and fall back to defaults
+      }
+    }
+
+    async function initApp() {
+      // Synchronous initial hydration so all interactive controls are safe immediately
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+      lsState.logs = [{ tick: 0, text: 'تهيئة العالم الحتمي: Peer A و Peer B متطابقان.', ok: true }];
+      initLockstepCanvasClicks();
+      renderLockstepUI();
+
+      rebuildTeamSprite();
+      updateAnimReadouts();
+
+      astState.logs = [{ msg: 'اضغط «تنفيذ تكة منطقية» لاختبار تفعيل autoTrigger على الوحدة.', ok: true }];
+      evaluateAstLive();
+      renderAstLogs();
+
+      initPathCanvasEvents();
+      loadPathPreset(pfState.preset);
+      syncPfWorkersSlider(pfState.workers);
+      syncPfUnitsSlider(pfState.unitsCount);
+      syncPfCellSlider(pfState.cellSize);
+
+      filterMatrix('all', document.querySelector('#lab-matrix .btn-row .btn'));
+
+      // Then restore any persisted state and re-sync if present
+      await restoreFromSavedState();
+      lsState.hashA = computeWorldChecksum(lsState.peerA);
+      lsState.hashB = computeWorldChecksum(lsState.peerB);
+      renderLockstepUI();
+      rebuildTeamSprite();
+      updateAnimReadouts();
+      evaluateAstLive();
+      loadPathPreset(pfState.preset);
+      syncPfWorkersSlider(pfState.workers);
+      syncPfUnitsSlider(pfState.unitsCount);
+      syncPfCellSlider(pfState.cellSize);
+
+      if (mainRafId) cancelAnimationFrame(mainRafId);
+      lastFrameTime = performance.now();
+      mainRafId = requestAnimationFrame(masterLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      renderLockstepUI();
+      drawPathCanvas();
+    });
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

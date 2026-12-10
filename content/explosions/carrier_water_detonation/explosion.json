@@ -1,0 +1,17 @@
+{
+  "id": "carrier_water_detonation",
+  "label": "تفجير تكتيكي مع موجات مائية (CVN-68)",
+  "kind": "tactical_water_detonation",
+  "baseRadius": 44,
+  "shockwaveRings": 3,
+  "waterShockwaves": true,
+  "shrapnelRayCount": 16,
+  "debrisChunkCount": 14,
+  "sparkCount": 28,
+  "leavesCrater": true,
+  "coreColor": "#e0f2fe",
+  "ringColor": "#38bdf8",
+  "sparkColor": "#f8fafc",
+  "smokeColor": "#334155",
+  "soundEvent": "unit_nimitz_carrier_impact"
+}

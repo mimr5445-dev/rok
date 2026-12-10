@@ -1,0 +1,17 @@
+{
+  "id": "engineer_breach_clear",
+  "label": "إزالة عوائق وهندسة ميدان (HET / D9)",
+  "kind": "ballistic_kinetic",
+  "baseRadius": 18,
+  "shockwaveRings": 1,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 8,
+  "debrisChunkCount": 12,
+  "sparkCount": 12,
+  "leavesCrater": false,
+  "coreColor": "#fde68a",
+  "ringColor": "#d97706",
+  "sparkColor": "#fbbf24",
+  "smokeColor": "#78716c",
+  "soundEvent": "unit_het_dozer_impact"
+}

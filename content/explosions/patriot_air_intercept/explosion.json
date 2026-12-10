@@ -1,0 +1,17 @@
+{
+  "id": "patriot_air_intercept",
+  "label": "اعتراض جوي متفجر (MIM-104)",
+  "kind": "he_fragmentation_aoe",
+  "baseRadius": 42,
+  "shockwaveRings": 3,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 20,
+  "debrisChunkCount": 10,
+  "sparkCount": 30,
+  "leavesCrater": false,
+  "coreColor": "#e0f2fe",
+  "ringColor": "#38bdf8",
+  "sparkColor": "#bae6fd",
+  "smokeColor": "#94a3b8",
+  "soundEvent": "unit_patriot_sam_impact"
+}

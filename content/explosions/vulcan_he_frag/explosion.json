@@ -1,0 +1,17 @@
+{
+  "id": "vulcan_he_frag",
+  "label": "انفجار شديد التشظي (KD-12)",
+  "kind": "he_fragmentation_aoe",
+  "baseRadius": 54,
+  "shockwaveRings": 4,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 24,
+  "debrisChunkCount": 16,
+  "sparkCount": 34,
+  "leavesCrater": true,
+  "coreColor": "#fef3c7",
+  "ringColor": "#f97316",
+  "sparkColor": "#fdba74",
+  "smokeColor": "#1e293b",
+  "soundEvent": "unit_vulcan_drone_impact"
+}

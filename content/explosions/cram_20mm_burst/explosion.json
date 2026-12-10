@@ -1,0 +1,17 @@
+{
+  "id": "cram_20mm_burst",
+  "label": "رشق دفاع قريب 20 مم (C-RAM)",
+  "kind": "heavy_ballistic_spray",
+  "baseRadius": 24,
+  "shockwaveRings": 2,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 14,
+  "debrisChunkCount": 8,
+  "sparkCount": 26,
+  "leavesCrater": false,
+  "coreColor": "#fef08a",
+  "ringColor": "#38bdf8",
+  "sparkColor": "#fde047",
+  "smokeColor": "#475569",
+  "soundEvent": "unit_cram_phalanx_impact"
+}

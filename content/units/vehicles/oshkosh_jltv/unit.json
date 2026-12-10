@@ -1,0 +1,30 @@
+{
+  "id": "oshkosh_jltv",
+  "label": "مدرعة أوشكوش التكتيكية (JLTV)",
+  "domain": "land",
+  "kind": "vehicle",
+  "extends": "_vehicle",
+  "speed": 104,
+  "turnRate": 3.3,
+  "scale": 46,
+  "radius": 19,
+  "ability": {
+    "mode": "bullet",
+    "label": "نيران منصة RWS 12.7 مم",
+    "shortLabel": "CROWS 12.7",
+    "category": "armor",
+    "accentColor": "#f59e0b",
+    "radius": 26
+  },
+  "identity": {
+    "codeName": "JLTV-4X4",
+    "referenceCard": "/assets/aistudio/a6af4203bdf2dbf94f54e451b3a47567_dc8fd773.jpg",
+    "profileSpec": "مركبة تكتيكية خفيفة مدرعة 4×4 بهيكل مائل مقاوم للألغام وزجاج أمامي مقسوم.",
+    "armamentSpec": "منصة أسلحة موجهة عن بعد CROWS برشاش 12.7 مم M2 مع أجهزة رصد حراري.",
+    "combatBehaviorSpec": "حركة رشيقة وسريعة على التضاريس الصحراوية مع ارتداد البرج وإثارة غبار خفيف.",
+    "impactSpec": "رشق باليستي دقيق 12.7 مم يثقب الدروع الخفيفة ويثير شظايا.",
+    "explosionProfileId": "hmg127_ballistic_spray",
+    "soundFolder": "content/sounds/units/oshkosh_jltv/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"11\" y=\"20\" width=\"42\" height=\"24\" rx=\"4\" fill=\"#c2a974\"/><rect x=\"33\" y=\"23\" width=\"9\" height=\"18\" rx=\"1.5\" fill=\"#1e293b\"/><rect x=\"16\" y=\"23\" width=\"15\" height=\"18\" rx=\"2\" fill=\"#a89060\"/><circle cx=\"25\" cy=\"32\" r=\"5\" fill=\"#334155\"/><rect x=\"25\" y=\"30.5\" width=\"22\" height=\"3\" rx=\"1\" fill=\"#0f172a\"/></svg>"
+}

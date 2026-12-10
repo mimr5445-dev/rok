@@ -1,0 +1,17 @@
+{
+  "id": "himars_gmlrs_strike",
+  "label": "ضربة صاروخية موجهة (GMLRS)",
+  "kind": "he_fragmentation_aoe",
+  "baseRadius": 60,
+  "shockwaveRings": 4,
+  "waterShockwaves": false,
+  "shrapnelRayCount": 26,
+  "debrisChunkCount": 18,
+  "sparkCount": 38,
+  "leavesCrater": true,
+  "coreColor": "#fef3c7",
+  "ringColor": "#ea580c",
+  "sparkColor": "#fde047",
+  "smokeColor": "#1e293b",
+  "soundEvent": "unit_himars_mlrs_impact"
+}

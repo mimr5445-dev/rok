@@ -1,0 +1,30 @@
+{
+  "id": "hmmwv_humvee",
+  "label": "عربة همفي التكتيكية (M1151)",
+  "domain": "land",
+  "kind": "vehicle",
+  "extends": "_vehicle",
+  "speed": 108,
+  "turnRate": 3.5,
+  "scale": 42,
+  "radius": 18,
+  "ability": {
+    "mode": "bullet",
+    "label": "نيران برج تكتيكي 7.62 مم",
+    "shortLabel": "M240 7.62",
+    "category": "armor",
+    "accentColor": "#eab308",
+    "radius": 22
+  },
+  "identity": {
+    "codeName": "M1151-HMMWV",
+    "referenceCard": "/assets/aistudio/a6af4203bdf2dbf94f54e451b3a47567_dc8fd773.jpg",
+    "profileSpec": "عربة استطلاع ونقل تكتيكية 4×4 منخفضة المقطع مع سقف مائل وبرج حراسة محمي.",
+    "armamentSpec": "رشاش متوسط 7.62 مم M240B على حلقة سقف مدرعة مع هوائيات اتصال مزدوجة.",
+    "combatBehaviorSpec": "انطلاقة عالية المناورة للاستطلاع السريع مع رشقات تغطية مستمرة وغبار صحراوي.",
+    "impactSpec": "إصابات باليستية مركزة 7.62 مم لتطهير المواقع الخفيفة.",
+    "explosionProfileId": "ak762_impact",
+    "soundFolder": "content/sounds/units/hmmwv_humvee/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"12\" y=\"21\" width=\"40\" height=\"22\" rx=\"3\" fill=\"#c8b288\"/><rect x=\"35\" y=\"24\" width=\"8\" height=\"16\" rx=\"1.5\" fill=\"#1e293b\"/><rect x=\"16\" y=\"24\" width=\"17\" height=\"16\" rx=\"1.5\" fill=\"#a89060\"/><circle cx=\"27\" cy=\"32\" r=\"4.5\" fill=\"#334155\"/><rect x=\"27\" y=\"31\" width=\"19\" height=\"2.2\" rx=\"1\" fill=\"#0f172a\"/></svg>"
+}

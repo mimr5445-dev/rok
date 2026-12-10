@@ -1,0 +1,30 @@
+{
+  "id": "cram_phalanx",
+  "label": "منظومة الدفاع القريب C-RAM Phalanx",
+  "domain": "land",
+  "kind": "vehicle",
+  "extends": "_vehicle",
+  "speed": 68,
+  "turnRate": 2.2,
+  "scale": 56,
+  "radius": 23,
+  "ability": {
+    "mode": "bullet",
+    "label": "رشق دفاع قريب 20 مم سريع",
+    "shortLabel": "Phalanx 20mm",
+    "category": "armor",
+    "accentColor": "#38bdf8",
+    "radius": 36
+  },
+  "identity": {
+    "codeName": "C-RAM",
+    "referenceCard": "/assets/aistudio/a6af4203bdf2dbf94f54e451b3a47567_dc8fd773.jpg",
+    "profileSpec": "شاحنة HEMTT ثمانية الدفع تحمل قبة رادارية بيضاء مميزة ومدفع فولكان دوّار سداسي السبطانات.",
+    "armamentSpec": "مدفع دوّار 20 مم M61A1 Phalanx بمعدل رمي فائق لاعتراض القذائف والطائرات المسيرة.",
+    "combatBehaviorSpec": "إطلاق رشقة متسارعة من 8 قذائف مضيئة متتالية مع ارتداد السبطانة ووميض أزرق-ذهبي.",
+    "impactSpec": "انفجار جوي متشظٍ عالي الكثافة لـ 20 مم يمزق الأهداف المقتربة.",
+    "explosionProfileId": "cram_20mm_burst",
+    "soundFolder": "content/sounds/units/cram_phalanx/"
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"7\" y=\"20\" width=\"50\" height=\"24\" rx=\"3\" fill=\"#c2a974\"/><rect x=\"42\" y=\"22\" width=\"13\" height=\"20\" rx=\"2\" fill=\"#8c7548\"/><rect x=\"47\" y=\"24\" width=\"6\" height=\"16\" rx=\"1\" fill=\"#1e293b\"/><circle cx=\"29\" cy=\"32\" r=\"8\" fill=\"#64748b\"/><circle cx=\"29\" cy=\"32\" r=\"4.5\" fill=\"#e2e8f0\"/><rect x=\"29\" y=\"30.5\" width=\"18\" height=\"3\" rx=\"1\" fill=\"#0f172a\"/></svg>"
+}
