@@ -1,11 +1,11 @@
 {
   "id": "cram_phalanx",
   "label": "منظومة الدفاع القريب C-RAM Phalanx",
+  "extends": "_vehicle",
   "domain": "land",
   "kind": "vehicle",
-  "extends": "_vehicle",
-  "speed": 68,
-  "turnRate": 2.2,
+  "speed": 31,
+  "turnRate": 1.7,
   "scale": 56,
   "radius": 23,
   "ability": {
@@ -26,5 +26,5 @@
     "explosionProfileId": "cram_20mm_burst",
     "soundFolder": "content/sounds/units/cram_phalanx/"
   },
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"7\" y=\"20\" width=\"50\" height=\"24\" rx=\"3\" fill=\"#c2a974\"/><rect x=\"42\" y=\"22\" width=\"13\" height=\"20\" rx=\"2\" fill=\"#8c7548\"/><rect x=\"47\" y=\"24\" width=\"6\" height=\"16\" rx=\"1\" fill=\"#1e293b\"/><circle cx=\"29\" cy=\"32\" r=\"8\" fill=\"#64748b\"/><circle cx=\"29\" cy=\"32\" r=\"4.5\" fill=\"#e2e8f0\"/><rect x=\"29\" y=\"30.5\" width=\"18\" height=\"3\" rx=\"1\" fill=\"#0f172a\"/></svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">\n      <rect x=\"7\" y=\"20\" width=\"50\" height=\"24\" rx=\"3\" fill=\"#c2a974\" stroke=\"#0f172a\" stroke-width=\"1.8\"/>\n      <rect x=\"42\" y=\"22\" width=\"13\" height=\"20\" rx=\"2\" fill=\"#8c7548\" stroke=\"#0f172a\" stroke-width=\"1.2\"/>\n      <rect x=\"47\" y=\"24\" width=\"6\" height=\"16\" rx=\"1\" fill=\"#1e293b\"/>\n      <rect x=\"10\" y=\"23\" width=\"12\" height=\"18\" rx=\"1.5\" fill=\"#475569\" stroke=\"#0f172a\" stroke-width=\"1.1\"/>\n      <circle cx=\"29\" cy=\"32\" r=\"8\" fill=\"#64748b\" stroke=\"#0f172a\" stroke-width=\"1.4\"/>\n      <circle cx=\"29\" cy=\"32\" r=\"4.5\" fill=\"#e2e8f0\"/>\n      <rect x=\"29\" y=\"30.5\" width=\"18\" height=\"3\" rx=\"1\" fill=\"#0f172a\"/>\n    </svg>"
 }

@@ -19,27 +19,11 @@ export interface SoundCatalogItem {
   category: 'weapon' | 'unit' | 'system';
 }
 
-export const SOUND_EVENT_CATALOG: SoundCatalogItem[] = [
-  { id: 'explosion', labelAr: 'انفجار وتدمير', category: 'weapon' },
-  { id: 'missile_launch', labelAr: 'إطلاق صاروخ', category: 'weapon' },
-  { id: 'jet_takeoff', labelAr: 'إقلاع / تحليق طائرة', category: 'unit' },
-  { id: 'cannon_fire', labelAr: 'دوي مدفع دبابة', category: 'weapon' },
-  { id: 'gunfire_burst', labelAr: 'رشقة رصاص سريعة', category: 'weapon' },
-  { id: 'artillery_fire', labelAr: 'قصف مدفعي بعيد', category: 'weapon' },
-  { id: 'torpedo_launch', labelAr: 'إطلاق طوربيد بحري', category: 'weapon' },
-  { id: 'ship_horn', labelAr: 'بوق سفينة / حاملة', category: 'unit' },
-  { id: 'radar_ping', labelAr: 'نبضة رادار ومسح', category: 'system' },
-  { id: 'spawn_pop', labelAr: 'إنزال وحدة جديدة', category: 'unit' },
-  { id: 'move_order', labelAr: 'أمر تحرك بري', category: 'unit' },
-  { id: 'build_complete', labelAr: 'اكتمال بناء منشأة', category: 'unit' },
-  { id: 'alert_ping', labelAr: 'تنبيه تكتيكي', category: 'system' }
-];
+import soundCatalogJson from '../../content/config/sound_catalog.json';
 
-export const DEFAULT_SOUND_CONFIG: SoundConfigState = {
-  masterVolume: 1.0,
-  eventBindings: {},
-  actorBindings: {}
-};
+export const SOUND_EVENT_CATALOG: SoundCatalogItem[] = (soundCatalogJson.events as SoundCatalogItem[]);
+
+export const DEFAULT_SOUND_CONFIG: SoundConfigState = (soundCatalogJson.defaultSoundConfig as SoundConfigState);
 
 function dataUrlToArrayBuffer(dataUrl: string): ArrayBuffer | null {
   try {

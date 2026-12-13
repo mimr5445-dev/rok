@@ -1,6 +1,12 @@
 import { MapPack, Point, PointRef } from '../core/types';
+import { MOVEMENT_CONFIG } from '../config/gameplayConfig';
 
-export const TICK_RATE = 60;
+/**
+ * معدل التيك والفارق الزمني.
+ * لتغيير المعدل عدّل content/config/movement.json -> tick.rate
+ * (تنبيه: 60 هو الافتراضي المستقر؛ تغييره يؤثر على الإحساس والحتمية).
+ */
+export const TICK_RATE = MOVEMENT_CONFIG.tick.rate;
 export const DT = 1 / TICK_RATE;
 
 const STRICT_SEC_RE = /^(?:\d+(?:\.\d+)?|\.\d+)(?:\s*s)?$/i;
