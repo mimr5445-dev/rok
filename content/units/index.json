@@ -1,0 +1,106 @@
+{
+  "description": "فهرس الشخصيات/الوحدات. كل وحدة في مجلدها الخاص وتحتوي على unit.json (كل البيانات: الاسم، السرعة، الحجم، القدرة، الهوية، والأيقونة svg) و icon.svg (نسخة الأيقونة). لتعديل أي شخصية عدّل ملف unit.json الخاص بها.",
+  "total": 10,
+  "units": [
+    {
+      "id": "vulcan_drone",
+      "label": "مسيّرة انقضاضية KD-12 فولكان",
+      "kind": "air",
+      "domain": "air",
+      "category": "air",
+      "folder": "content/units/air/vulcan_drone",
+      "dataFile": "content/units/air/vulcan_drone/unit.json",
+      "iconFile": "content/units/air/vulcan_drone/icon.svg"
+    },
+    {
+      "id": "yemeni_combatant",
+      "label": "مقاتل يمني (YEM-07)",
+      "kind": "person",
+      "domain": "land",
+      "category": "infantry",
+      "folder": "content/units/infantry/yemeni_combatant",
+      "dataFile": "content/units/infantry/yemeni_combatant/unit.json",
+      "iconFile": "content/units/infantry/yemeni_combatant/icon.svg"
+    },
+    {
+      "id": "nimitz_carrier",
+      "label": "حاملة طائرات نيميتز (CVN-68)",
+      "kind": "ship",
+      "domain": "sea",
+      "category": "naval",
+      "folder": "content/units/naval/nimitz_carrier",
+      "dataFile": "content/units/naval/nimitz_carrier/unit.json",
+      "iconFile": "content/units/naval/nimitz_carrier/icon.svg"
+    },
+    {
+      "id": "cram_phalanx",
+      "label": "منظومة الدفاع القريب C-RAM Phalanx",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/cram_phalanx",
+      "dataFile": "content/units/vehicles/cram_phalanx/unit.json",
+      "iconFile": "content/units/vehicles/cram_phalanx/icon.svg"
+    },
+    {
+      "id": "het_dozer",
+      "label": "ناقلة ثقيلة وجرافة مدرعة (HET & D9)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/het_dozer",
+      "dataFile": "content/units/vehicles/het_dozer/unit.json",
+      "iconFile": "content/units/vehicles/het_dozer/icon.svg"
+    },
+    {
+      "id": "himars_mlrs",
+      "label": "راجمة الصواريخ هيمارس (M142)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/himars_mlrs",
+      "dataFile": "content/units/vehicles/himars_mlrs/unit.json",
+      "iconFile": "content/units/vehicles/himars_mlrs/icon.svg"
+    },
+    {
+      "id": "hmmwv_humvee",
+      "label": "عربة همفي التكتيكية (M1151)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/hmmwv_humvee",
+      "dataFile": "content/units/vehicles/hmmwv_humvee/unit.json",
+      "iconFile": "content/units/vehicles/hmmwv_humvee/icon.svg"
+    },
+    {
+      "id": "oshkosh_jltv",
+      "label": "مدرعة أوشكوش التكتيكية (JLTV)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/oshkosh_jltv",
+      "dataFile": "content/units/vehicles/oshkosh_jltv/unit.json",
+      "iconFile": "content/units/vehicles/oshkosh_jltv/icon.svg"
+    },
+    {
+      "id": "patriot_sam",
+      "label": "منظومة باتريوت للدفاع الجوي (MIM-104)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/patriot_sam",
+      "dataFile": "content/units/vehicles/patriot_sam/unit.json",
+      "iconFile": "content/units/vehicles/patriot_sam/icon.svg"
+    },
+    {
+      "id": "technical_pickup",
+      "label": "عربة بيك أب هيلوكس (70-Series)",
+      "kind": "vehicle",
+      "domain": "land",
+      "category": "armor",
+      "folder": "content/units/vehicles/technical_pickup",
+      "dataFile": "content/units/vehicles/technical_pickup/unit.json",
+      "iconFile": "content/units/vehicles/technical_pickup/icon.svg"
+    }
+  ]
+}

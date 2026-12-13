@@ -1,14 +1,13 @@
 {
   "id": "vulcan_drone",
   "label": "مسيّرة انقضاضية KD-12 فولكان",
+  "extends": "_air",
   "domain": "air",
   "kind": "air",
-  "extends": "_air",
-  "speed": 215,
-  "turnRate": 3.4,
+  "speed": 105,
+  "turnRate": 2.8,
   "scale": 54,
   "radius": 23,
-  "behavior": "kamikaze",
   "ability": {
     "mode": "airstrike",
     "label": "انقضاض متشظٍ (تدمير ذاتي)",
@@ -17,6 +16,7 @@
     "accentColor": "#f97316",
     "radius": 68
   },
+  "behavior": "kamikaze",
   "identity": {
     "codeName": "KD-12",
     "referenceCard": "/assets/aistudio/Attack_drone_reference_sheet_b17c39df_2K_51d4225a.jpg",
@@ -27,5 +27,5 @@
     "explosionProfileId": "vulcan_he_frag",
     "soundFolder": "content/sounds/units/vulcan_drone/"
   },
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><polygon points=\"56,32 34,26 14,10 18,28 8,32 18,36 14,54 34,38\" fill=\"#4f5663\"/><circle cx=\"48\" cy=\"32\" r=\"3\" fill=\"#38bdf8\"/></svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">\n      <polygon points=\"58,32 35,26 14,9 19,27 7,32 19,37 14,55 35,38\" fill=\"#475569\" stroke=\"#0f172a\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>\n      <polygon points=\"48,32 34,28 24,32 34,36\" fill=\"#64748b\"/>\n      <circle cx=\"51\" cy=\"32\" r=\"2.8\" fill=\"#38bdf8\"/>\n      <line x1=\"6\" y1=\"24\" x2=\"6\" y2=\"40\" stroke=\"#cbd5e1\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    </svg>"
 }

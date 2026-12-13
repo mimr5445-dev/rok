@@ -10,6 +10,7 @@ import {
   SoundEventMeta,
   SoundId
 } from '../core/types';
+import { MOVEMENT_CONFIG } from '../config/gameplayConfig';
 import { DT, TICK_RATE, normalizeAngleDiff } from './engineTime';
 
 export interface MovementStepContext {
@@ -57,6 +58,7 @@ function isStepCornerSafe(map: MapPack, fromX: number, fromY: number, toX: numbe
 }
 
 export function stepEntitiesMovement(ctx: MovementStepContext): void {
+  const cfg = MOVEMENT_CONFIG;
   for (const e of ctx.entities.values()) {
     e.prevX = e.x;
     e.prevY = e.y;
@@ -84,12 +86,13 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
       // تسارع وانسيابية واقعية حسب كتلة الوحدة ومقياس الخريطة
       const scaleMul = ctx.map.unitScaleMultiplier;
       const mapSpeedFactor =
-        typeof scaleMul === 'number' && Number.isFinite(scaleMul) && scaleMul < 0.9
-          ? Math.max(0.58, Math.min(1, Math.sqrt(scaleMul)))
+        typeof scaleMul === 'number' && Number.isFinite(scaleMul) && scaleMul < cfg.mapSpeedScaling.enabledWhenUnitScaleMultiplierBelow
+          ? Math.max(cfg.mapSpeedScaling.minFactor, Math.min(cfg.mapSpeedScaling.maxFactor, Math.sqrt(scaleMul)))
           : 1;
       const targetSpeed = e.speed * mapSpeedFactor;
       const accelFactor =
-        e.kind === 'ship' ? 0.45 : e.kind === 'vehicle' ? 0.85 : e.kind === 'air' ? 1.15 : 2.2;
+        cfg.acceleration.byKind[e.kind] ??
+        (e.kind === 'ship' ? 0.45 : e.kind === 'vehicle' ? 0.85 : e.kind === 'air' ? 1.15 : 2.2);
       const accel = targetSpeed * accelFactor;
       e.currentSpeed = Math.min(targetSpeed, e.currentSpeed + accel * DT);
 
@@ -99,8 +102,12 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
           e.path[e.path.length - 1].x - e.x,
           e.path[e.path.length - 1].y - e.y
         );
-        const wantAlt = e.pendingStrike ? 1 : remainDist < 48 ? Math.max(0.15, remainDist / 48) : 1;
-        e.altitude += (wantAlt - e.altitude) * Math.min(1, DT * 3.2);
+        const wantAlt = e.pendingStrike
+          ? cfg.air.cruiseAltitude
+          : remainDist < cfg.air.landingApproachDistance
+            ? Math.max(cfg.air.landingMinAltitude, remainDist / cfg.air.landingApproachDistance)
+            : cfg.air.cruiseAltitude;
+        e.altitude += (wantAlt - e.altitude) * Math.min(1, DT * cfg.air.takeoffAltitudeLerpRate);
       }
 
       const maxTickMove = e.currentSpeed * DT;
@@ -109,7 +116,12 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
         const wp = e.path[0];
         const dWp = Math.hypot(wp.x - e.x, wp.y - e.y);
         const turnAdvanceRadius =
-          e.kind === 'air' ? 20 : Math.max(maxTickMove * 1.35, Math.min(7, ctx.map.cellSize * 1.15));
+          e.kind === 'air'
+            ? cfg.pathFollowing.airTurnAdvanceRadius
+            : Math.max(
+                maxTickMove * cfg.pathFollowing.groundTurnAdvanceMinTickMultiplier,
+                Math.min(cfg.pathFollowing.groundTurnAdvanceMaxAbs, ctx.map.cellSize * cfg.pathFollowing.groundTurnAdvanceMaxCellMultiplier)
+              );
         if (dWp > turnAdvanceRadius) break;
         const canCutCorner =
           e.domain === 'air' ||
@@ -138,16 +150,19 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
           e.angle += stepAngle;
 
           if (e.kind === 'air') {
-            const desiredBank = Math.max(-0.42, Math.min(0.42, diff * 0.65));
-            e.bankAngle += (desiredBank - e.bankAngle) * Math.min(1, DT * 5);
-            if (Math.abs(diff) > 0.65 && dist < 130) {
-              turnThrottle = Math.max(0.55, Math.cos(Math.min(Math.PI * 0.42, Math.abs(diff) * 0.7)));
+            const desiredBank = Math.max(-cfg.air.bankMaxRad, Math.min(cfg.air.bankMaxRad, diff * cfg.air.bankTurnFactor));
+            e.bankAngle += (desiredBank - e.bankAngle) * Math.min(1, DT * cfg.air.bankLerpRate);
+            if (Math.abs(diff) > cfg.air.sharpTurnDiffThresholdRad && dist < cfg.air.sharpTurnDistanceThreshold) {
+              turnThrottle = Math.max(
+                cfg.air.sharpTurnMinThrottle,
+                Math.cos(Math.min(cfg.air.sharpTurnCosClamp, Math.abs(diff) * cfg.air.sharpTurnCosMultiplier))
+              );
             }
           } else {
             // السفن والمدرعات تخفف سرعتها داخل المنعطفات الحادة لتنعطف بقوس حقيقي بدون شقلبة أو انحراف نحو الشاطئ
             const absDiff = Math.abs(diff);
-            const minThrottle = absDiff > 1.25 ? 0.18 : 0.34;
-            turnThrottle = Math.max(minThrottle, Math.cos(Math.min(Math.PI * 0.45, absDiff)));
+            const minThrottle = absDiff > cfg.groundTurn.sharpTurnDiffThresholdRad ? cfg.groundTurn.minThrottleSharp : cfg.groundTurn.minThrottleNormal;
+            turnThrottle = Math.max(minThrottle, Math.cos(Math.min(cfg.groundTurn.cosClamp, absDiff)));
           }
         }
       }
@@ -184,12 +199,12 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
         };
 
         let moved = false;
-        if (e.kind === 'person' || dist < 14) {
+        if (e.kind === 'person' || dist < cfg.pathFollowing.directMoveDistanceThreshold) {
           moved = tryMoveTo(e.x + ux * stepD, e.y + uy * stepD);
         } else {
           const hx = Math.cos(e.angle);
           const hy = Math.sin(e.angle);
-          const blend = dist < 55 ? 0.68 : 0.38;
+          const blend = dist < cfg.pathFollowing.headingBlendNearDistance ? cfg.pathFollowing.headingBlendNear : cfg.pathFollowing.headingBlendFar;
           const mx = hx * (1 - blend) + ux * blend;
           const my = hy * (1 - blend) + uy * blend;
           const mLen = Math.hypot(mx, my) || 1;
@@ -198,7 +213,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
           moved = tryMoveTo(candX, candY);
           if (!moved) {
             const desired = Math.atan2(dy, dx);
-            e.angle += normalizeAngleDiff(desired, e.angle) * Math.min(1, DT * 7);
+            e.angle += normalizeAngleDiff(desired, e.angle) * Math.min(1, DT * cfg.pathFollowing.blockedHeadingCorrectionRate);
             moved = tryMoveTo(e.x + ux * stepD, e.y + uy * stepD);
           }
         }
@@ -207,7 +222,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
         if (!moved && e.domain !== 'air' && e.path.length > 0) {
           const cooldown = ctx.repathCooldownTick.get(e.id) ?? -1;
           if (ctx.tick >= cooldown) {
-            ctx.repathCooldownTick.set(e.id, ctx.tick + Math.max(3, Math.round(0.1 * TICK_RATE)));
+            ctx.repathCooldownTick.set(e.id, ctx.tick + Math.max(cfg.repath.cooldownMinTicks, Math.round(cfg.repath.cooldownSeconds * TICK_RATE)));
             const finalGoal = e.path[e.path.length - 1];
             const freshPath = findPath(ctx.map, { x: e.x, y: e.y }, finalGoal, e.domain);
             if (freshPath.length > 0) {
@@ -219,7 +234,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
               if (ndist > 0.0001) {
                 const repathStep = Math.min(stepD, ndist);
                 if (e.kind !== 'person') {
-                  e.angle += normalizeAngleDiff(Math.atan2(ndy, ndx), e.angle) * Math.min(1, DT * 8);
+                  e.angle += normalizeAngleDiff(Math.atan2(ndy, ndx), e.angle) * Math.min(1, DT * cfg.pathFollowing.repathHeadingCorrectionRate);
                 }
                 moved = tryMoveTo(e.x + (ndx / ndist) * repathStep, e.y + (ndy / ndist) * repathStep);
               }
@@ -233,8 +248,8 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
             const desired = Math.atan2(tdy, tdx);
             const headingDiff = normalizeAngleDiff(desired, e.angle);
             const prefSign = headingDiff >= 0 ? 1 : -1;
-            const stepSlide = Math.max(0.65, stepD * 0.85);
-            const mags = [0.35, 0.7, 1.05, 1.4, 1.85];
+            const stepSlide = Math.max(cfg.obstacleSlide.stepMin, stepD * cfg.obstacleSlide.stepFactor);
+            const mags = cfg.obstacleSlide.probeAnglesRad;
             for (const mag of mags) {
               for (const sgn of [prefSign, -prefSign]) {
                 const a = desired + mag * sgn;
@@ -244,7 +259,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
                   e.x = sx;
                   e.y = sy;
                   if (e.kind !== 'person') {
-                    e.angle += normalizeAngleDiff(a, e.angle) * Math.min(1, DT * 6);
+                    e.angle += normalizeAngleDiff(a, e.angle) * Math.min(1, DT * cfg.obstacleSlide.angleCorrectionRate);
                   }
                   moved = true;
                   break;
@@ -262,15 +277,18 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
         const dStrike = Math.hypot(st.to.x - e.x, st.to.y - e.y);
 
         if (st.expendsAttacker) {
-          const diveStartDist = Math.max(58, Math.min(115, st.radius * 1.4));
+          const diveStartDist = Math.max(
+            cfg.kamikazeDive.startDistanceMin,
+            Math.min(cfg.kamikazeDive.startDistanceMax, st.radius * cfg.kamikazeDive.startDistanceRadiusMultiplier)
+          );
           if (dStrike <= diveStartDist) {
-            e.diveProgress = Math.max(0.15, Math.min(1, 1 - dStrike / diveStartDist));
-            e.altitude = Math.max(0.08, 1 - e.diveProgress * 0.92);
+            e.diveProgress = Math.max(cfg.kamikazeDive.minDiveProgress, Math.min(1, 1 - dStrike / diveStartDist));
+            e.altitude = Math.max(cfg.kamikazeDive.minAltitudeDuringDive, 1 - e.diveProgress * cfg.kamikazeDive.diveAltitudeFactor);
           } else {
             e.diveProgress = 0;
           }
 
-          if (dStrike <= 22 || e.path.length === 0) {
+          if (dStrike <= cfg.kamikazeDive.impactDistance || e.path.length === 0) {
             e.pendingStrike = null;
             ctx.triggerExplosionEffect?.(st.to.x, st.to.y, st.radius, 'airstrike', st.color, e.faction, true, {
               kind: e.kind,
@@ -281,7 +299,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
             ctx.removeEntityWithCallouts?.(e.id);
             continue;
           }
-        } else if (dStrike <= Math.max(28, Math.min(44, st.radius * 0.5)) || e.path.length === 0) {
+        } else if (dStrike <= Math.max(cfg.airstrike.bombDropDistanceMin, Math.min(cfg.airstrike.bombDropDistanceMax, st.radius * cfg.airstrike.bombDropDistanceRadiusFactor)) || e.path.length === 0) {
           e.pendingStrike = null;
           ctx.projectiles.push({
             id: ctx.nextAutoId('proj'),
@@ -298,7 +316,7 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
             prevAltitude: e.altitude,
             progress: 0,
             prevProgress: 0,
-            durationSec: 0.78,
+            durationSec: cfg.airstrike.bombFlightDurationSec,
             radius: st.radius,
             color: st.color,
             faction: e.faction,
@@ -309,11 +327,11 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
           });
 
           // نقطة عبور بعد الهدف + قوس التفاف واسع باتجاه القاعدة ثم العودة إلى نقطة الانطلاق
-          const clampX = (vx: number) => Math.max(28, Math.min(ctx.map.width - 28, vx));
-          const clampY = (vy: number) => Math.max(28, Math.min(ctx.map.height - 28, vy));
+          const clampX = (vx: number) => Math.max(cfg.airstrike.mapEdgeClampMargin, Math.min(ctx.map.width - cfg.airstrike.mapEdgeClampMargin, vx));
+          const clampY = (vy: number) => Math.max(cfg.airstrike.mapEdgeClampMargin, Math.min(ctx.map.height - cfg.airstrike.mapEdgeClampMargin, vy));
           const flyPast = {
-            x: clampX(st.to.x + Math.cos(e.angle) * 72),
-            y: clampY(st.to.y + Math.sin(e.angle) * 72)
+            x: clampX(st.to.x + Math.cos(e.angle) * cfg.airstrike.flyPastDistance),
+            y: clampY(st.to.y + Math.sin(e.angle) * cfg.airstrike.flyPastDistance)
           };
           const perpLx = -Math.sin(e.angle);
           const perpLy = Math.cos(e.angle);
@@ -321,8 +339,8 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
           const toHomeY = st.returnTo.y - flyPast.y;
           const side = toHomeX * perpLx + toHomeY * perpLy >= 0 ? 1 : -1;
           const turnWing = {
-            x: clampX(flyPast.x + perpLx * side * 96 - Math.cos(e.angle) * 28),
-            y: clampY(flyPast.y + perpLy * side * 96 - Math.sin(e.angle) * 28)
+            x: clampX(flyPast.x + perpLx * side * cfg.airstrike.turnWingSideOffset - Math.cos(e.angle) * cfg.airstrike.turnWingBackOffset),
+            y: clampY(flyPast.y + perpLy * side * cfg.airstrike.turnWingSideOffset - Math.sin(e.angle) * cfg.airstrike.turnWingBackOffset)
           };
           e.path = [flyPast, turnWing, { ...st.returnTo }];
           e.isMoving = true;
@@ -332,10 +350,10 @@ export function stepEntitiesMovement(ctx: MovementStepContext): void {
       e.isMoving = false;
       e.currentSpeed = 0;
       e.diveProgress = 0;
-      e.bankAngle *= Math.exp(-DT * 4.8);
+      e.bankAngle *= Math.exp(-DT * cfg.air.bankDecayRate);
       // هبوط الطائرة بسلاسة عند القاعدة بعد العودة
       if (e.kind === 'air' && e.altitude > 0) {
-        e.altitude = Math.max(0, e.altitude - DT * 2.2);
+        e.altitude = Math.max(0, e.altitude - DT * cfg.air.landingDescentRate);
       }
     }
   }

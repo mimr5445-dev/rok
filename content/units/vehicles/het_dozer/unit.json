@@ -1,11 +1,11 @@
 {
   "id": "het_dozer",
   "label": "ناقلة ثقيلة وجرافة مدرعة (HET & D9)",
+  "extends": "_vehicle",
   "domain": "land",
   "kind": "vehicle",
-  "extends": "_vehicle",
-  "speed": 54,
-  "turnRate": 1.5,
+  "speed": 22,
+  "turnRate": 1.1,
   "scale": 66,
   "radius": 28,
   "ability": {
@@ -26,5 +26,5 @@
     "explosionProfileId": "engineer_breach_clear",
     "soundFolder": "content/sounds/units/het_dozer/"
   },
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"5\" y=\"19\" width=\"54\" height=\"26\" rx=\"3\" fill=\"#8c7548\"/><rect x=\"42\" y=\"21\" width=\"15\" height=\"22\" rx=\"2\" fill=\"#c2a974\"/><rect x=\"48\" y=\"23\" width=\"6\" height=\"18\" rx=\"1\" fill=\"#1e293b\"/><rect x=\"8\" y=\"22\" width=\"29\" height=\"20\" rx=\"2\" fill=\"#475569\"/><rect x=\"13\" y=\"25\" width=\"16\" height=\"14\" rx=\"1.5\" fill=\"#d4be94\"/></svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">\n      <rect x=\"5\" y=\"19\" width=\"54\" height=\"26\" rx=\"3\" fill=\"#8c7548\" stroke=\"#0f172a\" stroke-width=\"1.8\"/>\n      <rect x=\"42\" y=\"21\" width=\"15\" height=\"22\" rx=\"2\" fill=\"#c2a974\" stroke=\"#0f172a\" stroke-width=\"1.3\"/>\n      <rect x=\"48\" y=\"23\" width=\"6\" height=\"18\" rx=\"1\" fill=\"#1e293b\"/>\n      <rect x=\"8\" y=\"22\" width=\"29\" height=\"20\" rx=\"2\" fill=\"#475569\" stroke=\"#0f172a\" stroke-width=\"1.2\"/>\n      <rect x=\"13\" y=\"25\" width=\"16\" height=\"14\" rx=\"1.5\" fill=\"#d4be94\" stroke=\"#0f172a\" stroke-width=\"1.1\"/>\n      <rect x=\"29\" y=\"22\" width=\"4\" height=\"20\" rx=\"1\" fill=\"#d97706\"/>\n    </svg>"
 }
