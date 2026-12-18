@@ -266,3 +266,68 @@ test('GameStateMachine manages lifecycle transitions and ?autostart=1 accurately
   gsm.returnToTitle();
   assert.equal(gsm.bodyState, 'title');
 });
+
+test('Checksum ordering does not depend on the host locale (lockstep peers must agree)', () => {
+  const a = makeEntity('Zeta', 10, 10);
+  const b = makeEntity('alpha', 20, 20);
+  const c = makeEntity('Beta', 30, 30);
+  const baseline = computeEngineChecksum(42, [a, b, c], []);
+
+  const original = String.prototype.localeCompare;
+  // Adversarial locale: reverses the natural order. Must not influence the checksum.
+  String.prototype.localeCompare = function (this: string, other: string) {
+    return other < this ? -1 : other > this ? 1 : 0;
+  } as typeof String.prototype.localeCompare;
+  try {
+    assert.equal(computeEngineChecksum(42, [c, a, b], []), baseline);
+  } finally {
+    String.prototype.localeCompare = original;
+  }
+});
+
+test('Telemetry reads never move the lockstep frontier; only updateFrontier does', () => {
+  const bus = new CommandBus(4);
+  assert.equal(bus.nextBlockingFrame, 4);
+  bus.getSnapshot(100);
+  bus.canAdvance(100);
+  assert.equal(bus.nextBlockingFrame, 4, 'read-only calls must not mutate the gate');
+
+  bus.updateFrontier(10);
+  assert.equal(bus.nextBlockingFrame, 14);
+
+  bus.stalled = true;
+  bus.updateFrontier(50);
+  assert.equal(bus.nextBlockingFrame, 14, 'frontier is frozen while stalled');
+  assert.equal(bus.canAdvance(13), true);
+  assert.equal(bus.canAdvance(14), false);
+});
+
+test('CommandBus history stays bounded and keeps the most recent commands', () => {
+  const bus = new CommandBus(0);
+  for (let i = 0; i < 1000; i++) {
+    bus.dispatch({ type: 'remove', entityId: `e${i}` }, i);
+    bus.drainDueCommands(i);
+  }
+  const history = bus.getHistory();
+  assert.equal(history.length, 200);
+  assert.equal(history[history.length - 1].seq, 1000);
+  assert.equal(bus.getSnapshot(1000).totalExecuted, 1000);
+});
+
+test('StudioEngine ignores malformed timeline steps and keeps running', () => {
+  const h = makeTestHarness();
+  h.scenario.timeline.push(
+    { at: 'not-a-time', caption: { text: 'never' } } as never,
+    { after: 'nodot', caption: { text: 'never2' } } as never
+  );
+  const eng = new StudioEngine(h.map, h.actors, h.scenario);
+  const captionsSeen = new Set<string>();
+  for (let i = 0; i < 120; i++) {
+    eng.step();
+    if (eng.caption) captionsSeen.add(eng.caption);
+  }
+  assert.ok(!captionsSeen.has('never'));
+  assert.ok(!captionsSeen.has('never2'));
+  assert.equal(eng.entities.has('t1'), true);
+  assert.equal(eng.tick, 120);
+});

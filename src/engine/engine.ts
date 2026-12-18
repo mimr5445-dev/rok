@@ -52,6 +52,11 @@ export class StudioEngine {
   public factionEntityCounts: Record<Faction, number> = { blue: 0, red: 0, neutral: 0 };
 
   private executedSteps = new Set<number>();
+  private timelinePlan: Array<
+    | { kind: 'at'; atSec: number }
+    | { kind: 'after'; entityId: string; event: string }
+    | null
+  > = [];
   private compiledTriggers = new Map<string, LogicAstNode>();
   private soundListeners: Array<(id: SoundId, meta?: SoundEventMeta) => void> = [];
   private blockedListeners: Array<(entity: EntityState) => void> = [];
@@ -152,6 +157,7 @@ export class StudioEngine {
     this.usedAutoIds.clear();
     this.repathCooldownTick.clear();
     this.reservedExplicitIds = collectReservedExplicitIds(this.scenario);
+    this.buildTimelinePlan();
     for (const z of Object.values(this.map.zones)) {
       this.zones.set(z.id, { id: z.id, color: '#3b82f6', targetOpacity: 0, opacity: 0, prevOpacity: 0, rate: 0 });
     }
@@ -294,7 +300,8 @@ export class StudioEngine {
   }
 
   step(): void {
-    // 01-02: بوابة المزامنة Lockstep Gate
+    // 01-02: بوابة المزامنة Lockstep Gate (تقدم الحاجز يحدث هنا فقط)
+    this.commandBus.updateFrontier(this.tick);
     if (!this.commandBus.canAdvance(this.tick)) {
       return;
     }
@@ -339,27 +346,49 @@ export class StudioEngine {
     }
   }
 
+  /**
+   * Parses timeline trigger conditions once per reset instead of on every tick.
+   * Invalid steps keep a plan entry with no trigger, so they simply never fire.
+   */
+  private buildTimelinePlan(): void {
+    const steps = Array.isArray(this.scenario.timeline) ? this.scenario.timeline : [];
+    this.timelinePlan = steps.map((st) => {
+      if (!st) return null;
+      if (st.at !== undefined) {
+        const atSec = parseStrictSec(st.at);
+        return atSec === null ? null : { kind: 'at' as const, atSec };
+      }
+      if (typeof st.after === 'string') {
+        const dotIdx = st.after.indexOf('.');
+        if (dotIdx <= 0) return null;
+        return {
+          kind: 'after' as const,
+          entityId: st.after.slice(0, dotIdx),
+          event: st.after.slice(dotIdx + 1)
+        };
+      }
+      return null;
+    });
+  }
+
   private evaluateTimeline(): void {
     const timeSec = this.tick * DT;
     const steps = Array.isArray(this.scenario.timeline) ? this.scenario.timeline : [];
+    const plan = this.timelinePlan;
 
-    steps.forEach((st, idx) => {
-      if (!st || this.executedSteps.has(idx)) return;
+    for (let idx = 0; idx < steps.length; idx++) {
+      const st = steps[idx];
+      const trigger = plan[idx];
+      if (!st || !trigger || this.executedSteps.has(idx)) continue;
       let ready = false;
 
-      if (st.at !== undefined) {
-        const atSec = parseStrictSec(st.at);
-        if (atSec !== null && timeSec >= atSec) {
+      if (trigger.kind === 'at') {
+        ready = timeSec >= trigger.atSec;
+      } else {
+        const ent = this.entities.get(trigger.entityId);
+        if (trigger.event === 'arrived' && ent && ent.arrivedTick !== null && !ent.isMoving) {
           ready = true;
-        }
-      } else if (typeof st.after === 'string') {
-        const dotIdx = st.after.indexOf('.');
-        const entityId = dotIdx > 0 ? st.after.slice(0, dotIdx) : '';
-        const event = dotIdx > 0 ? st.after.slice(dotIdx + 1) : '';
-        const ent = entityId ? this.entities.get(entityId) : undefined;
-        if (event === 'arrived' && ent && ent.arrivedTick !== null && !ent.isMoving) {
-          ready = true;
-        } else if (event === 'built' && ent && ent.builtTick !== null && ent.buildProgress >= 1) {
+        } else if (trigger.event === 'built' && ent && ent.builtTick !== null && ent.buildProgress >= 1) {
           ready = true;
         }
       }
@@ -401,7 +430,7 @@ export class StudioEngine {
           st
         );
       }
-    });
+    }
   }
 
   private processOrders(): void {

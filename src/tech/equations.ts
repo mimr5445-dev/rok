@@ -308,7 +308,9 @@ export function computeEngineChecksum(
   let h = 2166136261 >>> 0;
   h = fnv1aStep(h, tick);
 
-  const sortedEntities = Array.from(entities).sort((a, b) => a.id.localeCompare(b.id));
+  // Code-unit comparison: localeCompare depends on the host locale and would
+  // make checksums diverge between peers running with different settings.
+  const sortedEntities = Array.from(entities).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (let i = 0; i < sortedEntities.length; i++) {
     const e = sortedEntities[i];
     for (let j = 0; j < e.id.length; j++) {

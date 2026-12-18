@@ -28,6 +28,7 @@ export class CommandBus {
   private pending: ScheduledCommand[] = [];
   private history: ScheduledCommand[] = [];
   private totalExecuted = 0;
+  private static readonly HISTORY_LIMIT = 200;
   public lookaheadQ: number;
   public nextBlockingFrame: number;
   public stalled = false;
@@ -67,14 +68,22 @@ export class CommandBus {
   }
 
   /**
-   * Step 02: Lockstep blocking gate check.
-   * Returns true if simulation is allowed to advance to `nextTick`.
+   * Step 02 (part 1): advances the lockstep frontier while the bus is not stalled.
+   * This is the only place that mutates `nextBlockingFrame` by time progression,
+   * and it must be called from the simulation loop (never from read-only telemetry).
    */
-  canAdvance(currentTick: number): boolean {
+  updateFrontier(currentTick: number): void {
     if (!this.stalled) {
       this.nextBlockingFrame = Math.max(this.nextBlockingFrame, currentTick + this.lookaheadQ);
-      return true;
     }
+  }
+
+  /**
+   * Step 02 (part 2): side-effect-free lockstep gate check.
+   * Returns true if simulation is allowed to advance past `currentTick`.
+   */
+  canAdvance(currentTick: number): boolean {
+    if (!this.stalled) return true;
     return currentTick < this.nextBlockingFrame;
   }
 
@@ -103,9 +112,10 @@ export class CommandBus {
     for (let i = 0; i < due.length; i++) {
       this.totalExecuted++;
       this.history.push(due[i]);
-      if (this.history.length > 200) {
-        this.history.shift();
-      }
+    }
+    // Trim in batches (amortised O(1)) instead of shift() on every command.
+    if (this.history.length > CommandBus.HISTORY_LIMIT * 2) {
+      this.history.splice(0, this.history.length - CommandBus.HISTORY_LIMIT);
     }
     return due;
   }
@@ -115,7 +125,7 @@ export class CommandBus {
   }
 
   getHistory(): readonly ScheduledCommand[] {
-    return this.history;
+    return this.history.slice(-CommandBus.HISTORY_LIMIT);
   }
 
   getSnapshot(currentTick: number): CommandBusSnapshot {
